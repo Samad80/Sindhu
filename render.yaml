@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: sindhu-api
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 2 --threads 4 --worker-class gthread --timeout 120 --bind 0.0.0.0:$PORT
+    plan: free
+    envVars:
+      - key: FLASK_DEBUG
+        value: "0"
+      - key: MAX_FILE_MB
+        value: "20"
+      - key: ALLOWED_ORIGINS
+        value: "*"
+      - key: JWT_EXPIRY_DAYS
+        value: "30"
+      # Set these in Render dashboard (don't commit secrets):
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+    healthCheckPath: /health
