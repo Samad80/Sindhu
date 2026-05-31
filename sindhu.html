@@ -47,7 +47,7 @@ nav{
 .nav-inner{
   max-width:960px;margin:0 auto;
   display:flex;align-items:center;justify-content:space-between;
-  height:58px;direction:ltr;
+  min-height:58px;padding:6px 0;direction:ltr;flex-wrap:wrap;gap:6px;
 }
 .nav-logo{font-family:'Lateef',serif;font-size:1.45rem;color:var(--gold-light);letter-spacing:-.5px}
 .nav-logo span{font-family:'Playfair Display',serif;font-style:italic;font-size:.85rem;color:var(--muted);margin-left:7px}
@@ -518,11 +518,406 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 .toast.show{transform:translateX(-50%) translateY(0)}
 
 /* ══════════════════════════════════════
+   RICH PROFILE PAGE
+══════════════════════════════════════ */
+
+/* Guest state */
+.prf-guest-hero{
+  text-align:center;padding:80px 20px 60px;max-width:480px;margin:0 auto;
+}
+.prf-guest-icon{font-size:4rem;margin-bottom:16px}
+.prf-guest-title{font-family:'Lateef',serif;font-size:2rem;color:var(--gold-light);margin-bottom:10px}
+.prf-guest-sub{font-family:'DM Mono',monospace;font-size:.78rem;color:var(--muted);line-height:1.7;direction:ltr}
+
+/* Header band */
+.prf-header{
+  display:flex;align-items:flex-start;gap:22px;
+  background:linear-gradient(135deg,rgba(43,29,110,.5),rgba(13,10,26,.8));
+  border:1px solid var(--border);border-radius:10px;
+  padding:28px;margin-bottom:24px;position:relative;overflow:hidden;direction:ltr;
+}
+.prf-header::before{
+  content:'سنڌو';position:absolute;bottom:-20px;right:-10px;
+  font-family:'Lateef',serif;font-size:9rem;color:rgba(212,168,67,.04);
+  pointer-events:none;line-height:1;
+}
+.prf-avatar-wrap{position:relative;flex-shrink:0}
+.prf-avatar{
+  width:88px;height:88px;border-radius:50%;
+  background:linear-gradient(135deg,var(--crimson),var(--royal));
+  border:3px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'DM Mono',monospace;font-size:2rem;color:var(--gold-light);
+  font-weight:700;overflow:hidden;
+}
+.prf-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.prf-streak-badge{
+  position:absolute;bottom:-4px;right:-4px;
+  background:var(--deep);border:2px solid var(--border);
+  border-radius:20px;padding:2px 7px;
+  font-family:'DM Mono',monospace;font-size:.72rem;
+  color:var(--gold-light);white-space:nowrap;
+}
+.prf-header-info{flex:1;min-width:0}
+.prf-name{font-size:1.6rem;color:var(--gold-light);font-family:'Lateef',serif;line-height:1.2}
+.prf-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
+.prf-username{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--muted)}
+.prf-city{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--teal-light)}
+.prf-bio{font-family:'Playfair Display',serif;font-style:italic;font-size:.9rem;color:var(--muted);margin-top:6px}
+.prf-joined{font-family:'DM Mono',monospace;font-size:.65rem;color:rgba(184,168,152,.4);margin-top:6px}
+.prf-header-actions{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+
+/* Stats rings */
+.prf-stats-row{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;
+}
+.prf-stat-ring{
+  background:var(--card);border:1px solid var(--border);border-radius:8px;
+  padding:18px 10px;display:flex;flex-direction:column;align-items:center;gap:10px;
+  transition:border-color .2s;
+}
+.prf-stat-ring:hover{border-color:var(--gold)}
+.prf-ring-svg{width:72px;height:72px}
+.prf-ring-bg{fill:none;stroke:rgba(255,255,255,.06);stroke-width:6}
+.prf-ring-fill{
+  fill:none;stroke:var(--crimson);stroke-width:6;
+  stroke-linecap:round;
+  transform:rotate(-90deg);transform-origin:50% 50%;
+  transition:stroke-dasharray 1.2s cubic-bezier(.4,0,.2,1);
+}
+.prf-ring-label{text-align:center}
+.prf-ring-num{
+  display:block;font-family:'DM Mono',monospace;font-size:1.4rem;
+  color:var(--gold-light);font-weight:700;line-height:1;
+}
+.prf-ring-sub{
+  font-family:'DM Mono',monospace;font-size:.6rem;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.06em;
+}
+
+/* Streak calendar */
+.prf-streak-card{
+  background:var(--card);border:1px solid var(--border);border-radius:8px;
+  padding:22px;margin-bottom:28px;
+}
+.prf-streak-top{
+  display:flex;gap:32px;margin-bottom:20px;flex-wrap:wrap;direction:ltr;
+}
+.prf-streak-info{display:flex;flex-direction:column}
+.prf-streak-big{
+  font-family:'DM Mono',monospace;font-size:2.2rem;
+  color:var(--gold-light);font-weight:700;line-height:1;
+}
+.prf-streak-unit{font-family:'DM Mono',monospace;font-size:.65rem;color:var(--muted);margin-top:2px}
+.prf-calendar{
+  display:grid;grid-template-columns:repeat(7,1fr);gap:4px;direction:ltr;
+  margin-bottom:10px;
+}
+.prf-cal-day{
+  aspect-ratio:1;border-radius:3px;background:rgba(255,255,255,.04);
+  cursor:default;transition:transform .1s;
+  position:relative;
+}
+.prf-cal-day:hover{transform:scale(1.3);z-index:2}
+.prf-cal-day.recorded{background:var(--crimson);opacity:.9}
+.prf-cal-day.today{background:var(--gold);opacity:1}
+.prf-cal-day.today.recorded{background:var(--gold)}
+.prf-cal-header{
+  font-family:'DM Mono',monospace;font-size:.6rem;color:var(--muted);
+  text-align:center;padding-bottom:2px;
+}
+.prf-cal-legend{
+  display:flex;align-items:center;gap:10px;direction:ltr;
+  font-family:'DM Mono',monospace;font-size:.65rem;color:var(--muted);flex-wrap:wrap;
+}
+.prf-cal-dot{
+  width:10px;height:10px;border-radius:2px;flex-shrink:0;
+}
+.prf-cal-dot.inactive{background:rgba(255,255,255,.06)}
+.prf-cal-dot.active{background:var(--crimson)}
+.prf-cal-dot.today{background:var(--gold)}
+
+/* Medal showcase */
+.prf-medal-shelf{
+  display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;
+  padding:20px;background:var(--card);border:1px solid var(--border);
+  border-radius:8px;min-height:80px;align-items:center;
+}
+.prf-medal{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:10px 14px;border-radius:6px;
+  border:1px solid var(--border);background:rgba(0,0,0,.2);
+  transition:transform .2s,border-color .2s;cursor:default;
+}
+.prf-medal:hover{transform:translateY(-4px) scale(1.05);border-color:var(--gold)}
+.prf-medal-icon{font-size:1.8rem;line-height:1}
+.prf-medal-name{font-family:'DM Mono',monospace;font-size:.6rem;color:var(--muted);text-align:center}
+.prf-medal.tier-diamond .prf-medal-icon{filter:drop-shadow(0 0 6px #b9f2ff)}
+.prf-medal.tier-platinum .prf-medal-icon{filter:drop-shadow(0 0 5px #e5e4e2)}
+.prf-medal.tier-gold .prf-medal-icon{filter:drop-shadow(0 0 5px var(--gold))}
+.prf-medal.tier-silver .prf-medal-icon{filter:drop-shadow(0 0 4px #c0c0c0)}
+
+.prf-all-badges-toggle{
+  margin-bottom:28px;
+  font-family:'DM Mono',monospace;font-size:.75rem;color:var(--muted);
+}
+.prf-all-badges-toggle summary{
+  cursor:pointer;padding:10px 0;
+  border-top:1px solid var(--border);color:var(--gold);
+  list-style:none;display:flex;align-items:center;gap:6px;
+}
+.prf-all-badges-toggle summary::before{content:'▸ '}
+.prf-all-badges-toggle[open] summary::before{content:'▾ '}
+
+/* Responsive */
+@media(max-width:768px){
+  .prf-stats-row{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+  .prf-header{flex-direction:column;align-items:center;text-align:center;padding:20px 16px}
+  .prf-meta{justify-content:center}
+  .prf-header-actions{flex-direction:row;justify-content:center}
+  .prf-stats-row{grid-template-columns:repeat(2,1fr)}
+  .prf-streak-top{gap:20px;justify-content:center}
+  .prf-streak-big{font-size:1.6rem}
+  .prf-calendar{gap:3px}
+}
+
+/* ══════════════════════════════════════
    RESPONSIVE
 ══════════════════════════════════════ */
+.hidden{display:none!important}
+
 /* ══════════════════════════════════════
-   AUTH MODAL
+   HOMEPAGE
 ══════════════════════════════════════ */
+#homepage{
+  position:relative; min-height:100vh;
+  display:flex; flex-direction:column;
+  overflow:hidden;
+}
+#homepage.hidden{display:none}
+
+/* ── Animated background canvas ── */
+.hp-bg{
+  position:absolute;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 30%, rgba(43,29,110,.7) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 50% at 80% 70%, rgba(192,39,45,.25) 0%, transparent 65%),
+    radial-gradient(ellipse 40% 40% at 50% 10%, rgba(212,168,67,.12) 0%, transparent 60%);
+}
+.hp-grain{
+  position:absolute;inset:0;z-index:1;opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:200px;
+}
+/* floating Sindhi letters in background */
+.hp-letters{
+  position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;
+}
+.hp-letter{
+  position:absolute;font-family:'Lateef',serif;
+  color:rgba(212,168,67,.06);font-size:clamp(4rem,12vw,9rem);
+  line-height:1;animation:floatLetter 20s ease-in-out infinite;
+}
+@keyframes floatLetter{
+  0%,100%{transform:translateY(0) rotate(-4deg)}
+  50%{transform:translateY(-30px) rotate(4deg)}
+}
+
+/* ── Nav on homepage ── */
+.hp-nav{
+  position:relative;z-index:10;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px clamp(20px,5vw,60px);direction:ltr;
+}
+.hp-logo{
+  font-family:'Lateef',serif;font-size:1.7rem;
+  color:var(--gold-light);letter-spacing:-.5px;
+  display:flex;align-items:baseline;gap:10px;
+}
+.hp-logo-en{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:.9rem;color:var(--muted);
+}
+.hp-nav-right{display:flex;align-items:center;gap:10px}
+.hp-btn{
+  background:none;border:1px solid rgba(212,168,67,.4);
+  color:var(--muted);padding:7px 18px;border-radius:30px;
+  cursor:pointer;font-family:'DM Mono',monospace;font-size:.75rem;
+  transition:all .22s;white-space:nowrap;
+}
+.hp-btn:hover{border-color:var(--gold);color:var(--cream);background:rgba(212,168,67,.08)}
+.hp-btn.primary{
+  background:var(--crimson);border-color:var(--crimson);color:white;
+}
+.hp-btn.primary:hover{background:var(--rose);border-color:var(--rose)}
+
+/* ── Main hero content ── */
+.hp-hero{
+  position:relative;z-index:5;
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;
+  padding:clamp(40px,8vh,100px) clamp(20px,5vw,60px);
+}
+.hp-eyebrow{
+  font-family:'DM Mono',monospace;font-size:.72rem;
+  color:var(--gold);letter-spacing:.18em;text-transform:uppercase;
+  direction:ltr;margin-bottom:20px;
+  display:flex;align-items:center;gap:10px;
+  animation:fadeUp .8s .1s both;
+}
+.hp-eyebrow::before,.hp-eyebrow::after{
+  content:'';width:30px;height:1px;background:var(--gold);opacity:.5;
+}
+.hp-title{
+  font-family:'Lateef',serif;
+  font-size:clamp(3rem,10vw,7.5rem);
+  color:var(--gold-light);line-height:1.05;
+  margin-bottom:14px;
+  animation:fadeUp .8s .2s both;
+}
+.hp-title-en{
+  display:block;
+  font-family:'Playfair Display',serif;font-style:italic;font-weight:400;
+  font-size:clamp(1.1rem,3.5vw,2.2rem);
+  color:var(--cream);opacity:.85;
+  animation:fadeUp .8s .3s both;
+}
+.hp-tagline{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(.95rem,2.2vw,1.3rem);
+  color:var(--muted);max-width:580px;line-height:1.7;
+  margin:18px auto 0;direction:ltr;
+  animation:fadeUp .8s .4s both;
+}
+
+/* ── CTA buttons ── */
+.hp-cta{
+  display:flex;gap:14px;margin-top:40px;
+  flex-wrap:wrap;justify-content:center;
+  animation:fadeUp .8s .5s both;
+}
+.hp-cta-primary{
+  background:var(--crimson);border:none;color:white;
+  padding:15px 38px;border-radius:4px;cursor:pointer;
+  font-family:'Lateef',serif;font-size:1.3rem;
+  transition:all .22s;letter-spacing:.02em;
+  box-shadow:0 4px 24px rgba(192,39,45,.4);
+}
+.hp-cta-primary:hover{
+  background:var(--rose);transform:translateY(-2px);
+  box-shadow:0 8px 32px rgba(192,39,45,.5);
+}
+.hp-cta-secondary{
+  background:none;border:1px solid rgba(250,243,224,.25);color:var(--cream);
+  padding:15px 32px;border-radius:4px;cursor:pointer;
+  font-family:'DM Mono',monospace;font-size:.82rem;
+  transition:all .22s;
+}
+.hp-cta-secondary:hover{border-color:var(--gold-light);color:var(--gold-light)}
+
+/* ── Live stats bar ── */
+.hp-stats{
+  position:relative;z-index:5;
+  display:flex;justify-content:center;gap:clamp(24px,6vw,80px);
+  padding:28px clamp(20px,5vw,60px);
+  border-top:1px solid rgba(212,168,67,.12);
+  background:rgba(13,10,26,.45);backdrop-filter:blur(10px);
+  direction:ltr;
+  animation:fadeUp .8s .6s both;
+}
+.hp-stat{text-align:center}
+.hp-stat-num{
+  display:block;
+  font-family:'DM Mono',monospace;font-size:clamp(1.6rem,4vw,2.4rem);
+  color:var(--gold-light);font-weight:700;line-height:1;
+}
+.hp-stat-lbl{
+  font-family:'DM Mono',monospace;font-size:.65rem;
+  color:var(--muted);letter-spacing:.08em;text-transform:uppercase;
+  margin-top:4px;display:block;
+}
+
+/* ── Feature strip (below homepage) ── */
+#hp-features{
+  position:relative;z-index:5;
+  background:var(--deep);
+  padding:clamp(60px,10vh,100px) clamp(20px,5vw,60px);
+}
+.hp-features-grid{
+  max-width:900px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:28px;
+}
+.hp-feat{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:6px;padding:28px 22px;text-align:center;
+  transition:border-color .25s,transform .25s;
+}
+.hp-feat:hover{border-color:var(--gold);transform:translateY(-4px)}
+.hp-feat-link{
+  font-family:'DM Mono',monospace;font-size:.7rem;color:var(--gold);
+  margin-top:14px;opacity:0;transition:opacity .2s;direction:ltr;
+}
+.hp-feat:hover .hp-feat-link{opacity:1}
+.hp-feat-icon{font-size:2.2rem;margin-bottom:14px;display:block}
+.hp-feat-title{
+  font-family:'Playfair Display',serif;font-size:1.15rem;
+  color:var(--gold-light);margin-bottom:8px;
+}
+.hp-feat-desc{
+  font-family:'DM Mono',monospace;font-size:.74rem;
+  color:var(--muted);line-height:1.7;direction:ltr;
+}
+
+/* ── Enter app link ── */
+.hp-enter{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:18px;cursor:pointer;
+  font-family:'DM Mono',monospace;font-size:.72rem;
+  color:rgba(184,168,152,.5);transition:color .2s;
+  animation:fadeUp .8s .7s both;
+  position:relative;z-index:5;
+}
+.hp-enter:hover{color:var(--muted)}
+.hp-enter-arrow{font-size:1.2rem;animation:bounce 2s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+
+/* ── Welcome back strip (logged in) ── */
+.hp-welcome{
+  display:none;
+  position:relative;z-index:5;
+  background:rgba(43,29,110,.35);border-bottom:1px solid var(--border);
+  padding:12px clamp(20px,5vw,60px);direction:ltr;
+  align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  animation:fadeUp .5s both;
+}
+.hp-welcome.show{display:flex}
+.hp-welcome-text{
+  font-family:'DM Mono',monospace;font-size:.78rem;color:var(--cream);
+}
+.hp-welcome-text strong{color:var(--gold-light)}
+.hp-welcome-actions{display:flex;gap:9px;flex-wrap:wrap}
+
+/* shared fadeUp */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(22px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+@media(max-width:768px){
+  .hp-features-grid{grid-template-columns:1fr}
+  .hp-stats{gap:24px}
+}
+@media(max-width:600px){
+  .hp-nav{padding:16px 16px}
+  .hp-cta{flex-direction:column;align-items:center}
+  .hp-cta-primary,.hp-cta-secondary{width:100%;max-width:280px}
+  .hp-features-grid{grid-template-columns:1fr}
+  .hp-feat{padding:20px 16px}
+}
+
 .modal-overlay{
   position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);
   z-index:400;display:flex;align-items:center;justify-content:center;padding:16px;
@@ -671,12 +1066,6 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 .plp-icon{font-size:3rem;margin-bottom:14px}
 .plp-text{font-size:.82rem;margin-bottom:18px;direction:ltr}
 
-@media(max-width:600px){
-  .profile-stats{grid-template-columns:1fr 1fr}
-  .profile-hero{flex-direction:column;text-align:center}
-  .ph-info{text-align:center}
-}
-
 .quick-chip{
   background:rgba(0,0,0,.3);border:1px solid var(--border);
   color:var(--muted);padding:4px 12px;border-radius:20px;cursor:pointer;
@@ -686,26 +1075,192 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 .quick-chip:hover{border-color:var(--gold);color:var(--gold-light);background:rgba(43,29,110,.5)}
 .quick-chip.selected{border-color:var(--crimson);color:var(--cream);background:rgba(192,39,45,.2)}
 
+/* hide scrollbar on nav tabs but keep scroll behaviour */
+.nav-tabs{scrollbar-width:none}
+.nav-tabs::-webkit-scrollbar{display:none}
+
+/* tablet: tighten spacing slightly */
+@media(max-width:768px){
+  .profile-stats{grid-template-columns:repeat(2,1fr)}
+  .mp-stats{grid-template-columns:1fr 1fr}
+  .nav-inner{height:auto;padding:8px 0;flex-wrap:wrap;gap:6px}
+  .nav-tabs{order:2;width:100%;justify-content:center}
+  .nav-logo{order:1}
+  .nav-auth{order:3;margin-left:auto}
+}
+
 @media(max-width:600px){
+  /* ── Profile ── */
+  .profile-stats{grid-template-columns:1fr 1fr}
+  .profile-hero{flex-direction:column;text-align:center;padding:18px 14px}
+  .ph-info{text-align:center}
+  .ph-avatar{width:58px;height:58px;font-size:1.3rem}
+  .ph-name{font-size:1.2rem}
+  .edit-profile-form{padding:16px}
+  .edit-profile-form > div[style]{grid-template-columns:1fr !important}
+
+  /* ── Nav ── */
   .nav-tab{padding:4px 9px;font-size:.66rem}
+  .nav-logo span{display:none}  /* hide "Sindhu" subtitle on mobile */
+  .nav-auth-btn{padding:3px 8px;font-size:.65rem}
+
+  /* ── Content ── */
+  .container{padding:32px 14px 80px}
+  .card{padding:16px}
   .learn-grid{grid-template-columns:1fr 1fr}
   .quiz-options{grid-template-columns:1fr}
   .elder-info{grid-template-columns:1fr}
   .record-actions{grid-template-columns:1fr}
+
+  /* ── Leaderboard ── */
   .lb-row{grid-template-columns:34px 1fr auto;gap:8px}
   .lb-count{display:none}
+  .lb-badges{display:none}  /* too cramped on mobile */
   .mp-stats{grid-template-columns:1fr 1fr}
   .badge-grid{grid-template-columns:1fr 1fr}
+  .lb-controls{flex-direction:column}
+  .lb-controls input,.lb-controls select,.lb-controls button{width:100%;box-sizing:border-box}
+
+  /* ── Hero text ── */
+  .hero-title{font-size:clamp(1.6rem,6vw,2.4rem)}
+  .hero-sub{font-size:.82rem}
+
+  /* ── Modal ── */
+  .modal{padding:22px 16px}
+  .modal-title{font-size:1.15rem}
+
+  /* ── Record section ── */
+  .record-hero{padding:14px}
+  .record-prompt{font-size:1rem}
+  #rec-word-input{font-size:1.05rem !important}
+
+  /* ── Activity feed ── */
+  .activity-item{padding:10px 12px;gap:10px}
+  .ai-word{font-size:1.1rem}
 }
 </style>
 </head>
 <body>
-<div class="stripe"></div>
+<!-- ══════════════════════════════════════════════
+     HOMEPAGE — full-bleed landing
+══════════════════════════════════════════════ -->
+<div id="homepage">
 
-<!-- ══ NAV ══════════════════════════════════════ -->
+  <!-- Animated background layers -->
+  <div class="hp-bg"></div>
+  <div class="hp-grain"></div>
+  <div class="hp-letters" aria-hidden="true">
+    <span class="hp-letter" style="top:8%;left:4%;animation-delay:0s">س</span>
+    <span class="hp-letter" style="top:55%;left:2%;animation-delay:3s;font-size:6rem">ن</span>
+    <span class="hp-letter" style="top:20%;right:5%;animation-delay:5s">ڌ</span>
+    <span class="hp-letter" style="top:70%;right:3%;animation-delay:2s;font-size:5rem">و</span>
+    <span class="hp-letter" style="top:40%;left:46%;animation-delay:7s;font-size:3.5rem;opacity:.03">ٻ</span>
+  </div>
+
+  <!-- Welcome-back bar (shown only when logged in) -->
+  <div class="hp-welcome" id="hp-welcome">
+    <div class="hp-welcome-text">
+      خوش آمديد &nbsp;·&nbsp; Welcome back, <strong id="hp-welcome-name">friend</strong>
+    </div>
+    <div class="hp-welcome-actions">
+      <button class="hp-btn" onclick="enterApp('record')">🎙 Record</button>
+      <button class="hp-btn" onclick="enterApp('profile')">👤 My Profile</button>
+      <button class="hp-btn primary" onclick="enterApp('learn')">Enter App →</button>
+    </div>
+  </div>
+
+  <!-- Homepage nav -->
+  <nav class="hp-nav">
+    <div class="hp-logo">سنڌو <span class="hp-logo-en">Sindhu</span></div>
+    <div class="hp-nav-right" id="hp-nav-right">
+      <button class="hp-btn" onclick="openAuthModal('login')">Login</button>
+      <button class="hp-btn primary" onclick="openAuthModal('register')">Join Free</button>
+    </div>
+  </nav>
+
+  <!-- Main hero -->
+  <div class="hp-hero">
+    <div class="hp-eyebrow">Sindhi Cultural Heritage Project</div>
+
+    <h1 class="hp-title">
+      سنڌو
+      <span class="hp-title-en">Before the words are gone</span>
+    </h1>
+
+    <p class="hp-tagline">
+      Sindhi is disappearing. Every elder who passes takes a universe of words with them.
+      Sindhu is a living archive — record your elders' voices, preserve the language,
+      and keep the culture alive for generations to come.
+    </p>
+
+    <div class="hp-cta">
+      <button class="hp-cta-primary" onclick="openAuthModal('register')">
+        شروع ڪريو — Start Preserving
+      </button>
+      <button class="hp-cta-secondary" onclick="enterApp('learn')">
+        Explore the app →
+      </button>
+    </div>
+
+    <div class="hp-enter" onclick="enterApp('learn')" title="Enter app">
+      <span>scroll to explore</span>
+      <span class="hp-enter-arrow">↓</span>
+    </div>
+  </div>
+
+  <!-- Live stats bar -->
+  <div class="hp-stats" id="hp-stats">
+    <div class="hp-stat">
+      <span class="hp-stat-num" id="hp-stat-recordings">—</span>
+      <span class="hp-stat-lbl">voices recorded</span>
+    </div>
+    <div class="hp-stat">
+      <span class="hp-stat-num" id="hp-stat-words">—</span>
+      <span class="hp-stat-lbl">unique words</span>
+    </div>
+    <div class="hp-stat">
+      <span class="hp-stat-num" id="hp-stat-contributors">—</span>
+      <span class="hp-stat-lbl">contributors</span>
+    </div>
+  </div>
+
+</div><!-- /#homepage -->
+
+<!-- Feature section below fold -->
+<div id="hp-features">
+  <div class="hp-features-grid">
+    <div class="hp-feat" onclick="enterApp('record')" style="cursor:pointer" role="button" tabindex="0" onkeydown="if(event.key==='Enter')enterApp('record')">
+      <span class="hp-feat-icon">🎙</span>
+      <div class="hp-feat-title">Record Any Word</div>
+      <div class="hp-feat-desc">Type any Sindhi word or sentence, hit record, and upload your elder's voice directly to our archive. Any word, any dialect, any region.</div>
+      <div class="hp-feat-link">Start recording →</div>
+    </div>
+    <div class="hp-feat" onclick="enterApp('learn')" style="cursor:pointer" role="button" tabindex="0" onkeydown="if(event.key==='Enter')enterApp('learn')">
+      <span class="hp-feat-icon">📜</span>
+      <div class="hp-feat-title">Learn & Explore</div>
+      <div class="hp-feat-desc">Lessons, quizzes, proverbs, and a timeline of Sindhi history — from Mohenjo-daro to the modern diaspora.</div>
+      <div class="hp-feat-link">Start learning →</div>
+    </div>
+    <div class="hp-feat" onclick="enterApp('leaders')" style="cursor:pointer" role="button" tabindex="0" onkeydown="if(event.key==='Enter')enterApp('leaders')">
+      <span class="hp-feat-icon">🏆</span>
+      <div class="hp-feat-title">Earn Recognition</div>
+      <div class="hp-feat-desc">Build your profile, earn heritage badges, and appear on the community leaderboard. Every recording counts.</div>
+      <div class="hp-feat-link">View leaderboard →</div>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:48px">
+    <button class="hp-cta-primary" onclick="enterApp('learn')" style="font-size:1.1rem;padding:13px 32px">
+      Enter Sindhu →
+    </button>
+  </div>
+</div>
+
+<!-- ══ MAIN APP NAV (hidden until user enters) ══ -->
+<div id="app-shell" class="hidden">
+
 <nav>
   <div class="nav-inner">
-    <div class="nav-logo">سنڌو <span>Sindhu</span></div>
+    <div class="nav-logo" onclick="showHomepage()" style="cursor:pointer" title="Back to home">سنڌو <span>Sindhu</span></div>
     <div class="nav-tabs">
       <button class="nav-tab active" id="tab-learn"    onclick="showSection('learn')">سکو</button>
       <button class="nav-tab"        id="tab-history"  onclick="showSection('history')">تاريخ</button>
@@ -747,8 +1302,8 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 
     <!-- Register form -->
     <div class="auth-form" id="aform-register">
-      <div class="field"><label>Username <span style="color:var(--muted)">(letters, numbers, _ . -)</span></label><input id="re-username" type="text" placeholder="Sarmad_sindhi" autocomplete="username"/></div>
-      <div class="field"><label>Display Name</label><input id="re-displayname" type="text" placeholder="Sarmad Kandhro"/></div>
+      <div class="field"><label>Username <span style="color:var(--muted)">(letters, numbers, _ . -)</span></label><input id="re-username" type="text" placeholder="fatima_sindhi" autocomplete="username"/></div>
+      <div class="field"><label>Display Name</label><input id="re-displayname" type="text" placeholder="Fatima Soomro"/></div>
       <div class="field"><label>Password <span style="color:var(--muted)">(min 6 chars)</span></label><input id="re-password" type="password" placeholder="••••••••" autocomplete="new-password"/></div>
       <div class="field"><label>City / Region <span style="color:var(--muted)">(optional)</span></label><input id="re-city" type="text" placeholder="Hyderabad, Karachi…"/></div>
       <div class="auth-err" id="re-err"></div>
@@ -925,38 +1480,45 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 
 <!-- ══ SECTION: PROFILE ═══════════════════════ -->
 <div class="section" id="section-profile">
-  <div class="hero">
-    <div class="hero-diamonds"><div class="diamond sm"></div><div class="diamond"></div><div class="diamond sm"></div></div>
-    <h1 class="hero-title">منهنجو پروفائيل</h1>
-    <p class="hero-sub">Your recordings, badges, and activity — all in one place</p>
-  </div>
 
   <!-- Not logged in state -->
   <div id="profile-guest" style="display:none">
-    <div class="card profile-login-prompt">
-      <div class="plp-icon">🔐</div>
-      <div class="plp-text">Create an account or log in to see your full profile, track your badge progress, and build your recording history.</div>
-      <button class="auth-submit" style="max-width:220px;margin:0 auto" onclick="openAuthModal('register')">Join Sindhu →</button>
+    <div class="prf-guest-hero">
+      <div class="prf-guest-icon">👤</div>
+      <h2 class="prf-guest-title">پنهنجو پروفائيل</h2>
+      <p class="prf-guest-sub">Track your streaks, earn heritage medals, and build your recording legacy — all in one place.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px">
+        <button class="hp-cta-primary" onclick="openAuthModal('register')">Create Account →</button>
+        <button class="hp-cta-secondary" onclick="openAuthModal('login')">Log In</button>
+      </div>
     </div>
   </div>
 
   <!-- Logged-in profile -->
   <div id="profile-user" style="display:none">
 
-    <!-- Hero card -->
-    <div class="profile-hero" id="ph-hero">
-      <div class="ph-avatar" id="ph-avatar">?</div>
-      <div class="ph-info">
-        <div class="ph-name" id="ph-name">—</div>
-        <div class="ph-username" id="ph-username"></div>
-        <div class="ph-city" id="ph-city"></div>
-        <div class="ph-bio" id="ph-bio"></div>
-        <div class="ph-joined" id="ph-joined"></div>
+    <!-- ══ HEADER BAND ══ -->
+    <div class="prf-header">
+      <div class="prf-avatar-wrap">
+        <div class="prf-avatar" id="ph-avatar">?</div>
+        <div class="prf-streak-badge" id="prf-streak-badge" title="Current streak">🔥<span id="prf-streak-num">0</span></div>
       </div>
-      <button class="ph-edit-btn" onclick="toggleEditForm()">✏ Edit</button>
+      <div class="prf-header-info">
+        <div class="prf-name" id="ph-name">—</div>
+        <div class="prf-meta">
+          <span id="ph-username" class="prf-username"></span>
+          <span id="ph-city" class="prf-city"></span>
+        </div>
+        <div class="prf-bio" id="ph-bio"></div>
+        <div class="prf-joined" id="ph-joined"></div>
+      </div>
+      <div class="prf-header-actions">
+        <button class="ph-edit-btn" onclick="toggleEditForm()">✏ Edit</button>
+        <button class="ph-edit-btn" onclick="doLogout()" style="border-color:var(--rose);color:var(--rose);margin-top:6px">↩ Log out</button>
+      </div>
     </div>
 
-    <!-- Edit form (hidden by default) -->
+    <!-- Edit form -->
     <div class="edit-profile-form" id="edit-profile-form">
       <div class="sec-label">Edit Profile</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -968,33 +1530,103 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
       <div style="display:flex;gap:9px">
         <button class="act-btn primary" onclick="saveProfile()" style="flex:1">Save Changes</button>
         <button class="act-btn" onclick="toggleEditForm()">Cancel</button>
-        <button class="act-btn" onclick="doLogout()" style="border-color:var(--rose);color:var(--rose)">Log out</button>
       </div>
     </div>
 
-    <!-- Stats row -->
-    <div class="sec-label">إحصائيات — Stats</div>
-    <div class="profile-stats">
-      <div class="ps-card"><span class="ps-num" id="ps-recordings">0</span><span class="ps-lbl">recordings</span></div>
-      <div class="ps-card"><span class="ps-num" id="ps-words">0</span><span class="ps-lbl">unique words</span></div>
-      <div class="ps-card"><span class="ps-num" id="ps-streak">0</span><span class="ps-lbl">day streak</span></div>
-      <div class="ps-card"><span class="ps-num" id="ps-badges">0</span><span class="ps-lbl">badges</span></div>
+    <!-- ══ STATS RING ROW ══ -->
+    <div class="prf-stats-row">
+      <div class="prf-stat-ring">
+        <svg viewBox="0 0 80 80" class="prf-ring-svg">
+          <circle cx="40" cy="40" r="32" class="prf-ring-bg"/>
+          <circle cx="40" cy="40" r="32" class="prf-ring-fill" id="ring-recordings" stroke-dasharray="0 201"/>
+        </svg>
+        <div class="prf-ring-label">
+          <span class="prf-ring-num" id="ps-recordings">0</span>
+          <span class="prf-ring-sub">recordings</span>
+        </div>
+      </div>
+      <div class="prf-stat-ring">
+        <svg viewBox="0 0 80 80" class="prf-ring-svg">
+          <circle cx="40" cy="40" r="32" class="prf-ring-bg"/>
+          <circle cx="40" cy="40" r="32" class="prf-ring-fill" id="ring-words" stroke-dasharray="0 201" style="stroke:var(--teal-light)"/>
+        </svg>
+        <div class="prf-ring-label">
+          <span class="prf-ring-num" id="ps-words">0</span>
+          <span class="prf-ring-sub">unique words</span>
+        </div>
+      </div>
+      <div class="prf-stat-ring">
+        <svg viewBox="0 0 80 80" class="prf-ring-svg">
+          <circle cx="40" cy="40" r="32" class="prf-ring-bg"/>
+          <circle cx="40" cy="40" r="32" class="prf-ring-fill" id="ring-streak" stroke-dasharray="0 201" style="stroke:#ff8c00"/>
+        </svg>
+        <div class="prf-ring-label">
+          <span class="prf-ring-num" id="ps-streak">0</span>
+          <span class="prf-ring-sub">day streak</span>
+        </div>
+      </div>
+      <div class="prf-stat-ring">
+        <svg viewBox="0 0 80 80" class="prf-ring-svg">
+          <circle cx="40" cy="40" r="32" class="prf-ring-bg"/>
+          <circle cx="40" cy="40" r="32" class="prf-ring-fill" id="ring-badges" stroke-dasharray="0 201" style="stroke:var(--gold)"/>
+        </svg>
+        <div class="prf-ring-label">
+          <span class="prf-ring-num" id="ps-badges">0</span>
+          <span class="prf-ring-sub">medals</span>
+        </div>
+      </div>
     </div>
 
-    <!-- Badges -->
-    <div class="sec-label">بيج — My Badges</div>
-    <div class="badge-grid" id="profile-badge-grid" style="margin-bottom:28px"></div>
+    <!-- ══ STREAK CALENDAR ══ -->
+    <div class="sec-label">🔥 Recording Streak</div>
+    <div class="prf-streak-card">
+      <div class="prf-streak-top">
+        <div class="prf-streak-info">
+          <span class="prf-streak-big" id="prf-streak-big">0</span>
+          <span class="prf-streak-unit">day streak</span>
+        </div>
+        <div class="prf-streak-info">
+          <span class="prf-streak-big" id="prf-best-streak">0</span>
+          <span class="prf-streak-unit">best streak</span>
+        </div>
+        <div class="prf-streak-info">
+          <span class="prf-streak-big" id="prf-total-days">0</span>
+          <span class="prf-streak-unit">active days</span>
+        </div>
+      </div>
+      <div class="prf-calendar" id="prf-calendar"></div>
+      <div class="prf-cal-legend">
+        <span class="prf-cal-dot inactive"></span><span>No recording</span>
+        <span class="prf-cal-dot active"></span><span>Recorded</span>
+        <span class="prf-cal-dot today"></span><span>Today</span>
+      </div>
+    </div>
 
-    <!-- Activity feed -->
-    <div class="sec-label">سرگرمي — Recent Recordings</div>
+    <!-- ══ MEDAL SHOWCASE ══ -->
+    <div class="sec-label">🏅 Medal Showcase</div>
+    <div class="prf-medal-shelf" id="prf-medal-shelf">
+      <div style="font-family:'DM Mono',monospace;font-size:.78rem;color:var(--muted)">No medals yet — start recording to earn your first!</div>
+    </div>
+    <!-- All badges (locked + earned) -->
+    <details class="prf-all-badges-toggle">
+      <summary>View all medals & progress</summary>
+      <div class="badge-grid" id="profile-badge-grid" style="margin-top:16px"></div>
+    </details>
+
+    <!-- ══ RECENT RECORDINGS ══ -->
+    <div class="sec-label">🎙 Recent Recordings</div>
     <div id="profile-activity">
-      <div style="font-family:'DM Mono',monospace;font-size:.78rem;color:var(--muted);padding:14px 0">No recordings yet — go record something!</div>
+      <div style="font-family:'DM Mono',monospace;font-size:.78rem;color:var(--muted);padding:14px 0">
+        No recordings yet —
+        <button onclick="enterApp('record')" style="background:none;border:none;color:var(--gold);cursor:pointer;font-family:'DM Mono',monospace;font-size:.78rem">record your first word →</button>
+      </div>
     </div>
 
-  </div>
-</div>
+  </div><!-- /profile-user -->
+</div><!-- /section-profile -->
 
 </div><!-- /container -->
+</div><!-- /app-shell -->
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1854,8 +2486,9 @@ async function doLogin() {
     Auth.save(data.token, data.user);
     document.getElementById('auth-modal').classList.remove('open');
     renderNavAuth();
+    initHomepage();
     showToast(`خوش آمديد، ${data.user.display_name || data.user.username}! ✓`);
-    showSection('profile');
+    enterApp('profile');
     loadProfileSection();
   } else {
     errEl.textContent = data.error || 'Login failed.';
@@ -1876,8 +2509,9 @@ async function doRegister() {
     Auth.save(data.token, data.user);
     document.getElementById('auth-modal').classList.remove('open');
     renderNavAuth();
+    initHomepage();
     showToast(`خوش آمديد سنڌو ۾، ${data.user.display_name || data.user.username}! ✓`);
-    showSection('profile');
+    enterApp('profile');
     loadProfileSection();
   } else {
     errEl.textContent = data.error || 'Registration failed.';
@@ -1925,8 +2559,8 @@ function triggerGooglePicker(clientId) {
 function doLogout() {
   Auth.clear();
   renderNavAuth();
-  showSection('learn');
   showToast('Logged out.');
+  showHomepage();
 }
 
 // ══════════════════════════════════════════════════
@@ -1945,17 +2579,16 @@ async function loadProfileSection() {
   guestEl.style.display = 'none';
   userEl.style.display  = 'block';
 
-  // Render basic info immediately from cached Auth.user
   renderProfileHero(Auth.user);
 
-  // Then fetch full profile (stats + activity) from server
   try {
     const { ok, data } = await apiGet(`/api/users/${Auth.user.id}/profile`);
     if (ok) {
-      // Sync latest user data
       Auth.save(Auth.token, data.user);
       renderProfileHero(data.user);
       renderProfileStats(data.stats);
+      renderStreakCalendar(data.activity);
+      renderMedalShelf(data.stats);
       renderProfileBadges(data.stats);
       renderProfileActivity(data.activity);
     }
@@ -1963,27 +2596,113 @@ async function loadProfileSection() {
 }
 
 function renderProfileHero(u) {
-  const initials = (u.display_name || u.username || '?').split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
-  const avatarEl = document.getElementById('ph-avatar');
-  avatarEl.innerHTML = u.avatar_url ? `<img src="${u.avatar_url}" alt="avatar"/>` : initials;
+  const initials = (u.display_name || u.username || '?')
+    .split(' ').map(n => n[0]).join('').slice(0,2).toUpperCase();
+  const av = document.getElementById('ph-avatar');
+  av.innerHTML = u.avatar_url ? `<img src="${u.avatar_url}" alt="avatar"/>` : initials;
   document.getElementById('ph-name').textContent    = u.display_name || u.username;
   document.getElementById('ph-username').textContent = '@' + u.username;
-  document.getElementById('ph-city').textContent    = u.city || '';
+  document.getElementById('ph-city').textContent    = u.city ? '📍 ' + u.city : '';
   document.getElementById('ph-bio').textContent     = u.bio  || '';
-  const joined = u.created_at ? new Date(u.created_at).toLocaleDateString('en-GB',{year:'numeric',month:'long'}) : '';
-  document.getElementById('ph-joined').textContent  = joined ? `Joined ${joined}` : '';
+  const joined = u.created_at
+    ? new Date(u.created_at).toLocaleDateString('en-GB',{year:'numeric',month:'long'})
+    : '';
+  document.getElementById('ph-joined').textContent = joined ? `Member since ${joined}` : '';
+  document.getElementById('ep-displayname').value  = u.display_name || '';
+  document.getElementById('ep-city').value         = u.city || '';
+  document.getElementById('ep-bio').value          = u.bio  || '';
+}
 
-  // Pre-fill edit form
-  document.getElementById('ep-displayname').value = u.display_name || '';
-  document.getElementById('ep-city').value        = u.city || '';
-  document.getElementById('ep-bio').value         = u.bio  || '';
+function animateRing(id, value, max) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const circ = 2 * Math.PI * 32; // r=32
+  const pct  = Math.min(value / max, 1);
+  setTimeout(() => {
+    el.style.strokeDasharray = `${pct * circ} ${circ}`;
+  }, 80);
 }
 
 function renderProfileStats(stats) {
-  document.getElementById('ps-recordings').textContent = stats.recordings      || 0;
-  document.getElementById('ps-words').textContent      = stats.uniqueWords     || 0;
-  document.getElementById('ps-streak').textContent     = stats.streak          || 0;
-  document.getElementById('ps-badges').textContent     = (stats.earnedBadges || []).length;
+  const rec  = stats.recordings   || 0;
+  const wds  = stats.uniqueWords  || 0;
+  const str  = stats.streak       || 0;
+  const bdg  = (stats.earnedBadges || []).length;
+
+  // Numbers
+  document.getElementById('ps-recordings').textContent = rec;
+  document.getElementById('ps-words').textContent      = wds;
+  document.getElementById('ps-streak').textContent     = str;
+  document.getElementById('ps-badges').textContent     = bdg;
+
+  // Streak badge in avatar
+  document.getElementById('prf-streak-num').textContent = str;
+  document.getElementById('prf-streak-big').textContent = str;
+  document.getElementById('prf-best-streak').textContent = str; // backend doesn't store best yet — same for now
+  document.getElementById('prf-total-days').textContent  = stats.totalActiveDays || wds; // proxy
+
+  // Animate rings (max values for full ring)
+  animateRing('ring-recordings', rec,  Math.max(rec, 50));
+  animateRing('ring-words',      wds,  Math.max(wds, 20));
+  animateRing('ring-streak',     str,  Math.max(str, 30));
+  animateRing('ring-badges',     bdg,  BADGES.length);
+}
+
+function renderStreakCalendar(activity) {
+  const cal = document.getElementById('prf-calendar');
+  if (!cal) return;
+
+  // Build set of dates that have recordings
+  const recordedDates = new Set(
+    (activity || []).map(r => r.created_at ? r.created_at.slice(0,10) : null).filter(Boolean)
+  );
+
+  const today    = new Date();
+  const todayStr = today.toISOString().slice(0,10);
+
+  // Show last 10 weeks (70 days) starting from the most recent Monday
+  const days = 70;
+  const start = new Date(today);
+  start.setDate(today.getDate() - days + 1);
+
+  // Day-of-week headers
+  const headers = ['M','T','W','T','F','S','S'];
+  cal.innerHTML = headers.map(d =>
+    `<div class="prf-cal-header">${d}</div>`
+  ).join('');
+
+  // Fill days
+  for (let i = 0; i < days; i++) {
+    const d   = new Date(start);
+    d.setDate(start.getDate() + i);
+    const ds  = d.toISOString().slice(0,10);
+    const cls = ['prf-cal-day',
+      ds === todayStr   ? 'today'    : '',
+      recordedDates.has(ds) ? 'recorded' : '',
+    ].filter(Boolean).join(' ');
+    cal.innerHTML += `<div class="${cls}" title="${ds}"></div>`;
+  }
+
+  // Count active days
+  document.getElementById('prf-total-days').textContent = recordedDates.size;
+}
+
+function renderMedalShelf(stats) {
+  const shelf = document.getElementById('prf-medal-shelf');
+  if (!shelf) return;
+  const earned = stats.earnedBadges || [];
+  if (!earned.length) {
+    shelf.innerHTML = `<div style="font-family:'DM Mono',monospace;font-size:.78rem;color:var(--muted)">No medals yet — start recording to earn your first! 🎙</div>`;
+    return;
+  }
+  // Sort by tier prestige
+  const order = {diamond:0,platinum:1,gold:2,silver:3,bronze:4};
+  const sorted = [...earned].sort((a,b) => (order[a.tier]||9) - (order[b.tier]||9));
+  shelf.innerHTML = sorted.map(b => `
+    <div class="prf-medal tier-${b.tier}" title="${b.nameEn} — ${b.req}">
+      <span class="prf-medal-icon">${b.icon}</span>
+      <span class="prf-medal-name">${b.nameEn}</span>
+    </div>`).join('');
 }
 
 function renderProfileBadges(stats) {
@@ -2060,16 +2779,96 @@ async function saveProfile() {
 
 // ── On startup: restore session ─────────────────
 async function restoreSession() {
-  if (!Auth.token) return;
+  if (!Auth.token) { renderNavAuth(); initHomepage(); return; }
   try {
     const { ok, data } = await apiGet('/api/auth/me');
     if (ok) {
       Auth.save(Auth.token, data.user);
     } else {
-      Auth.clear(); // expired token
+      Auth.clear();
     }
   } catch (_) {}
   renderNavAuth();
+  initHomepage(); // re-render homepage with correct logged-in state
+}
+
+// ══════════════════════════════════════════════════
+// HOMEPAGE
+// ══════════════════════════════════════════════════
+
+// Sections that require an account
+const AUTH_REQUIRED_SECTIONS = new Set(['record', 'profile']);
+
+function enterApp(section) {
+  if (AUTH_REQUIRED_SECTIONS.has(section) && !Auth.user) {
+    openAuthModal('register');
+    showToast('اڪائونٽ ٺاهيو يا لاگ ان ڪريو — Create an account to continue');
+    return;
+  }
+  document.getElementById('homepage').classList.add('hidden');
+  const features = document.getElementById('hp-features');
+  if (features) features.classList.add('hidden');
+  document.getElementById('app-shell').classList.remove('hidden');
+  showSection(section || 'learn');
+  window.scrollTo(0, 0);
+}
+
+function showHomepage() {
+  document.getElementById('homepage').classList.remove('hidden');
+  const features = document.getElementById('hp-features');
+  if (features) features.classList.remove('hidden');
+  document.getElementById('app-shell').classList.add('hidden');
+  initHomepage();
+  window.scrollTo(0, 0);
+}
+
+async function loadHomepageStats() {
+  try {
+    const r = await fetch(`${API}/api/stats`);
+    if (!r.ok) return;
+    const d = await r.json();
+    const setNum = (id, n) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      // Animate count-up
+      const target = parseInt(n) || 0;
+      let cur = 0;
+      const step = Math.max(1, Math.floor(target / 40));
+      const tick = setInterval(() => {
+        cur = Math.min(cur + step, target);
+        el.textContent = cur.toLocaleString();
+        if (cur >= target) clearInterval(tick);
+      }, 30);
+    };
+    setNum('hp-stat-recordings',   d.total_recordings    || 0);
+    setNum('hp-stat-words',        d.unique_words        || 0);
+    setNum('hp-stat-contributors', d.unique_contributors || 0);
+  } catch (_) {}
+}
+
+function initHomepage() {
+  // Show welcome-back bar if logged in
+  const welcome = document.getElementById('hp-welcome');
+  const hpNavRight = document.getElementById('hp-nav-right');
+  if (Auth.user) {
+    const name = Auth.user.display_name || Auth.user.username || 'friend';
+    document.getElementById('hp-welcome-name').textContent = name;
+    welcome.classList.add('show');
+    // Replace homepage nav buttons with avatar + enter app
+    if (hpNavRight) {
+      hpNavRight.innerHTML = `
+        <button class="hp-btn" onclick="showHomepage()">Home</button>
+        <button class="hp-btn primary" onclick="enterApp('learn')">Enter App →</button>`;
+    }
+  } else {
+    welcome.classList.remove('show');
+    if (hpNavRight) {
+      hpNavRight.innerHTML = `
+        <button class="hp-btn" onclick="openAuthModal('login')">Login</button>
+        <button class="hp-btn primary" onclick="openAuthModal('register')">Join Free</button>`;
+    }
+  }
+  loadHomepageStats();
 }
 
 // ══════════════════════════════════════════════════
@@ -2089,7 +2888,8 @@ showProverb();
 fetchLeaderboard();
 renderBadgeGrid();
 renderNavAuth();
-restoreSession();
+initHomepage();
+restoreSession(); // if logged in → skips homepage, enters app directly
 </script>
 </body>
 </html>
