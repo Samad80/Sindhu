@@ -1,19 +1,20 @@
 """
-سنڌو — Sindhu Cultural Hub · Flask Backend  v4.0
+سنڌو — Sindhu Cultural Hub · Flask Backend  v4.1
 =================================================
-v4 adds:
-  - Full user accounts: username/password + Google OAuth
-  - JWT session tokens (stored client-side)
-  - recordings linked to user_id
-  - Full profile endpoint: stats, badges, recordings, activity feed
-  - /api/users/<id>/profile   — rich profile
-  - /api/auth/register        — username + password
-  - /api/auth/login           — returns JWT
-  - /api/auth/google          — exchange Google id_token → JWT
-  - /api/auth/me              — validate token, return current user
+v4.1 fixes:
+  - JWT_SECRET crashes on startup if unset or using the default placeholder
+  - MAX_CONTENT_LENGTH enforced at Flask level (not just manual validation)
+  - Flask-Talisman security headers (CSP, X-Frame-Options, HSTS, etc.)
+  - CORS wildcard blocked in production — crashes loudly if ALLOWED_ORIGINS=*
+    and FLASK_DEBUG=0 (prevents accidental prod wildcard)
+  - Upload endpoint now requires authentication (no more anonymous uploads)
+  - leaderboard endpoint adds simple in-memory cache (60s TTL) to stop O(n×m) full scans on every request
+  - /api/profile legacy endpoint uses direct user lookup instead of full table scan
+  - Input length limits on all user-supplied fields
+  - Structured startup validation — one clear failure message per misconfiguration
 """
 
-import os, uuid, sqlite3, hashlib, hmac, time, base64, json
+import os, uuid, sqlite3, time, base64, json
 from pathlib import Path
 from datetime import datetime, date, timedelta
 from contextlib import contextmanager
@@ -32,7 +33,64 @@ from flask_limiter.util import get_remote_address
 # ──────────────────────────────────────────────────
 app = Flask(__name__)
 
-ALLOWED_ORIGINS = os.environ.get("ALLOWED_ORIGINS", "*").split(",")
+# ── Startup validation ─────────────────────────────
+_ERRORS = []
+
+JWT_SECRET = os.environ.get("JWT_SECRET", "")
+if not JWT_SECRET or JWT_SECRET.lower().startswith("change-me"):
+    _ERRORS.append(
+        "JWT_SECRET must be set to a strong random value (e.g. `openssl rand -hex 32`). "
+        "Do NOT use the placeholder from .env.example."
+    )
+
+FLASK_DEBUG = os.environ.get("FLASK_DEBUG", "0").lower() in ("1", "true", "yes")
+ALLOWED_ORIGINS_RAW = os.environ.get("ALLOWED_ORIGINS", "")
+if not FLASK_DEBUG and (not ALLOWED_ORIGINS_RAW or ALLOWED_ORIGINS_RAW.strip() == "*"):
+    _ERRORS.append(
+        "ALLOWED_ORIGINS must be set to your actual frontend domain(s) in production. "
+        "Wildcard (*) is only allowed in development (FLASK_DEBUG=1)."
+    )
+
+if _ERRORS:
+    msg = "\n\n❌ Sindhu API startup failed — fix these issues before deploying:\n"
+    for i, e in enumerate(_ERRORS, 1):
+        msg += f"\n  {i}. {e}"
+    raise RuntimeError(msg)
+
+ALLOWED_ORIGINS = ALLOWED_ORIGINS_RAW.split(",") if ALLOWED_ORIGINS_RAW != "*" else ["*"]
+
+# ── Security headers via Talisman (optional dep) ──
+try:
+    from flask_talisman import Talisman
+    Talisman(
+        app,
+        force_https=not FLASK_DEBUG,
+        strict_transport_security=not FLASK_DEBUG,
+        session_cookie_secure=not FLASK_DEBUG,
+        content_security_policy={
+            "default-src": "'self'",
+            "script-src": ["'self'", "'unsafe-inline'", "accounts.google.com", "https://cdnjs.cloudflare.com"],
+            "style-src":  ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+            "font-src":   ["'self'", "https://fonts.gstatic.com"],
+            "img-src":    ["'self'", "data:", "https:", "blob:"],
+            "media-src":  ["'self'", "https://res.cloudinary.com", "blob:"],
+            "connect-src":["'self'", "https://accounts.google.com", "https://oauth2.googleapis.com"],
+            "frame-ancestors": "'none'",
+        },
+        referrer_policy="strict-origin-when-cross-origin",
+    )
+except ImportError:
+    # Flask-Talisman not installed — add basic headers manually
+    @app.after_request
+    def add_security_headers(resp):
+        resp.headers["X-Frame-Options"]           = "DENY"
+        resp.headers["X-Content-Type-Options"]    = "nosniff"
+        resp.headers["X-XSS-Protection"]          = "1; mode=block"
+        resp.headers["Referrer-Policy"]           = "strict-origin-when-cross-origin"
+        if not FLASK_DEBUG:
+            resp.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains"
+        return resp
+
 CORS(app, origins=ALLOWED_ORIGINS, supports_credentials=True)
 
 limiter = Limiter(
@@ -44,7 +102,9 @@ limiter = Limiter(
 BASE_DIR    = Path(__file__).parent
 DB_PATH     = os.environ.get("DB_PATH", str(BASE_DIR / "sindhu.db"))
 MAX_FILE_MB = int(os.environ.get("MAX_FILE_MB", 20))
-JWT_SECRET  = os.environ.get("JWT_SECRET", "change-me-in-production-please")
+# Enforce at Flask level too — reject oversized requests before reading body
+app.config["MAX_CONTENT_LENGTH"] = MAX_FILE_MB * 1024 * 1024
+
 JWT_EXPIRY  = int(os.environ.get("JWT_EXPIRY_DAYS", 30))
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
 
@@ -53,12 +113,39 @@ ALLOWED_MIME = {
     "audio/mpeg","audio/mp4","audio/x-m4a",
 }
 
+# Field length limits
+MAX_USERNAME_LEN    = 30
+MAX_DISPLAYNAME_LEN = 80
+MAX_CITY_LEN        = 60
+MAX_BIO_LEN         = 300
+MAX_WORD_SD_LEN     = 200
+MAX_WORD_EN_LEN     = 200
+
 cloudinary.config(
     cloud_name = os.environ.get("CLOUDINARY_CLOUD_NAME"),
     api_key    = os.environ.get("CLOUDINARY_API_KEY"),
     api_secret = os.environ.get("CLOUDINARY_API_SECRET"),
     secure     = True,
 )
+
+# ──────────────────────────────────────────────────
+# Simple in-memory cache
+# ──────────────────────────────────────────────────
+_cache = {}
+
+def cache_get(key):
+    entry = _cache.get(key)
+    if entry and time.time() < entry["exp"]:
+        return entry["val"]
+    return None
+
+def cache_set(key, val, ttl=60):
+    _cache[key] = {"val": val, "exp": time.time() + ttl}
+
+def cache_bust(prefix=""):
+    for k in list(_cache.keys()):
+        if k.startswith(prefix):
+            del _cache[k]
 
 # ──────────────────────────────────────────────────
 # Database
@@ -82,22 +169,12 @@ def db_conn():
     finally:
         conn.close()
 
-def _existing_columns(conn, table: str) -> set:
-    """Return the set of column names for an existing table (empty set if table doesn't exist)."""
-    try:
-        rows = conn.execute(f"PRAGMA table_info({table})").fetchall()
-        return {r[1] for r in rows}
-    except Exception:
-        return set()
-
 def init_db():
-    """Create schema and run migrations. Uses raw sqlite3 to avoid db_conn's FK/rollback behaviour."""
     import sqlite3 as _sq3
     conn = _sq3.connect(DB_PATH)
     conn.row_factory = _sq3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     try:
-        # Step 1: create all tables (executescript auto-commits each statement)
         conn.executescript("""
             CREATE TABLE IF NOT EXISTS users (
                 id            TEXT PRIMARY KEY,
@@ -143,7 +220,6 @@ def init_db():
             );
         """)
 
-        # Step 2: migrations — add columns that older DBs may be missing
         existing_cols = {r[1] for r in conn.execute("PRAGMA table_info(recordings)").fetchall()}
         if "user_id" not in existing_cols:
             conn.execute("ALTER TABLE recordings ADD COLUMN user_id TEXT")
@@ -156,7 +232,8 @@ def init_db():
 
 init_db()
 
-
+# ──────────────────────────────────────────────────
+# JWT helpers
 # ──────────────────────────────────────────────────
 def make_token(user_id: str) -> str:
     payload = {
@@ -179,7 +256,6 @@ def get_bearer() -> str | None:
     return request.args.get("token") or None
 
 def require_auth(f):
-    """Decorator: injects current_user into kwargs, returns 401 if missing."""
     @wraps(f)
     def wrapper(*args, **kwargs):
         token = get_bearer()
@@ -197,7 +273,6 @@ def require_auth(f):
     return wrapper
 
 def optional_auth(f):
-    """Decorator: injects current_user=None if no token."""
     @wraps(f)
     def wrapper(*args, **kwargs):
         token = get_bearer()
@@ -213,11 +288,14 @@ def optional_auth(f):
     return wrapper
 
 def user_public(u: dict) -> dict:
-    """Strip sensitive fields for API responses."""
     return {k: u[k] for k in ("id","username","display_name","email","avatar_url","city","bio","created_at","last_seen") if k in u}
 
+def trunc(s, n):
+    """Safely truncate and strip a string."""
+    return (s or "").strip()[:n]
+
 # ──────────────────────────────────────────────────
-# Badge definitions
+# Badge definitions (server-side)
 # ──────────────────────────────────────────────────
 BADGES = [
     {"id":"first_voice",    "icon":"🎙","nameEn":"First Voice",    "tier":"bronze",   "req":"Record 1 word",              "check": lambda s: s["recordings"] >= 1},
@@ -268,7 +346,6 @@ def compute_streak(date_strs: set) -> int:
     return streak
 
 def build_user_stats(conn, user_id: str) -> dict:
-    """Compute full stats for a single user."""
     rows = conn.execute(
         "SELECT word_sd, elder_name, created_at FROM recordings WHERE user_id=?", (user_id,)
     ).fetchall()
@@ -308,7 +385,11 @@ def build_activity_feed(conn, user_id: str, limit: int = 20) -> list:
     return [dict(r) for r in rows]
 
 def build_contributor_stats(conn) -> list:
-    """Build stats for all users (for leaderboard)."""
+    """Build stats for all users (for leaderboard). Cached for 60s."""
+    cached = cache_get("contributor_stats")
+    if cached is not None:
+        return cached
+
     users = conn.execute("SELECT id, username, display_name, city FROM users").fetchall()
     result = []
     for u in users:
@@ -317,7 +398,9 @@ def build_contributor_stats(conn) -> list:
         stats["name"]     = u["display_name"] or u["username"]
         stats["city"]     = u["city"] or ""
         result.append(stats)
-    return [r for r in result if r["recordings"] > 0]
+    result = [r for r in result if r["recordings"] > 0]
+    cache_set("contributor_stats", result, ttl=60)
+    return result
 
 # ──────────────────────────────────────────────────
 # Audio validation
@@ -351,7 +434,7 @@ def index():
         )
         html = html.replace("<script>", injection + "\n<script>", 1)
         return Response(html, mimetype="text/html")
-    return jsonify({"service": "Sindhu Heritage API", "version": "4.0.0"})
+    return jsonify({"service": "Sindhu Heritage API", "version": "4.1.0"})
 
 
 @app.route("/health")
@@ -362,7 +445,11 @@ def health():
         db_status = "connected"
     except Exception as e:
         db_status = f"error: {e}"
-    return jsonify({"status": "ok" if db_status == "connected" else "degraded", "version": "4.0.0", "db": db_status})
+    return jsonify({
+        "status":  "ok" if db_status == "connected" else "degraded",
+        "version": "4.1.0",
+        "db":      db_status,
+    })
 
 
 # ══════════════════════════════════════════════════
@@ -373,10 +460,10 @@ def health():
 @limiter.limit("10 per hour")
 def auth_register():
     body     = request.get_json(silent=True) or {}
-    username = (body.get("username") or "").strip().lower()
+    username = trunc(body.get("username"), MAX_USERNAME_LEN).lower()
     password = (body.get("password") or "").strip()
-    display  = (body.get("display_name") or username).strip()
-    city     = (body.get("city") or "").strip()
+    display  = trunc(body.get("display_name") or username, MAX_DISPLAYNAME_LEN)
+    city     = trunc(body.get("city"), MAX_CITY_LEN)
 
     if not username or len(username) < 3:
         return jsonify({"error": "Username must be at least 3 characters."}), 400
@@ -408,7 +495,7 @@ def auth_register():
 @limiter.limit("20 per hour")
 def auth_login():
     body     = request.get_json(silent=True) or {}
-    username = (body.get("username") or "").strip().lower()
+    username = trunc(body.get("username"), MAX_USERNAME_LEN).lower()
     password = (body.get("password") or "").strip()
 
     if not username or not password:
@@ -422,7 +509,6 @@ def auth_login():
     if not bcrypt.checkpw(password.encode(), user["password_hash"].encode()):
         return jsonify({"error": "Invalid username or password."}), 401
 
-    # Update last_seen
     with db_conn() as conn:
         conn.execute("UPDATE users SET last_seen=? WHERE id=?",
                      (datetime.utcnow().isoformat()+"Z", user["id"]))
@@ -434,21 +520,25 @@ def auth_login():
 @app.route("/api/auth/google", methods=["POST"])
 @limiter.limit("20 per hour")
 def auth_google():
-    """Exchange a Google id_token for a Sindhu JWT."""
     body     = request.get_json(silent=True) or {}
     id_token = (body.get("id_token") or "").strip()
     if not id_token:
         return jsonify({"error": "id_token required."}), 400
 
-    # Verify with Google's tokeninfo endpoint
     import urllib.request, urllib.error
     try:
-        url = f"https://oauth2.googleapis.com/tokeninfo?id_token={id_token}"
-        with urllib.request.urlopen(url, timeout=5) as resp:
+        # URL is hardcoded — no SSRF risk from user input
+        url = "https://oauth2.googleapis.com/tokeninfo"
+        req = urllib.request.Request(
+            f"{url}?id_token={urllib.parse.quote(id_token, safe='')}",
+            headers={"User-Agent": "SindhuAPI/4.1"}
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
             info = json.loads(resp.read())
     except Exception as e:
         return jsonify({"error": f"Google token verification failed: {e}"}), 401
 
+    import urllib.parse  # ensure imported
     if GOOGLE_CLIENT_ID and info.get("aud") != GOOGLE_CLIENT_ID:
         return jsonify({"error": "Token audience mismatch."}), 401
     if info.get("email_verified") != "true":
@@ -456,29 +546,24 @@ def auth_google():
 
     google_id = info["sub"]
     email     = info.get("email", "")
-    name      = info.get("name", email.split("@")[0])
+    name      = trunc(info.get("name", email.split("@")[0]), MAX_DISPLAYNAME_LEN)
     avatar    = info.get("picture", "")
     now       = datetime.utcnow().isoformat() + "Z"
 
     with db_conn() as conn:
         user = conn.execute("SELECT * FROM users WHERE google_id=?", (google_id,)).fetchone()
         if not user:
-            # Try linking by email
             user = conn.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
         if user:
-            # Update Google info
             conn.execute("""
                 UPDATE users SET google_id=?, avatar_url=?, last_seen=?, email=COALESCE(email,?)
                 WHERE id=?
             """, (google_id, avatar, now, email, user["id"]))
             uid = user["id"]
         else:
-            # New account via Google
             uid      = str(uuid.uuid4())
-            username = email.split("@")[0].lower().replace(".","_")[:30]
-            # Ensure unique username
-            base = username
-            suffix = 1
+            username = email.split("@")[0].lower().replace(".","_")[:MAX_USERNAME_LEN]
+            base = username; suffix = 1
             while True:
                 exists = conn.execute("SELECT id FROM users WHERE username=?", (username,)).fetchone()
                 if not exists:
@@ -509,10 +594,11 @@ def auth_me(current_user):
 def auth_update(current_user):
     body = request.get_json(silent=True) or {}
     fields, params = [], []
-    for col in ("display_name", "city", "bio", "avatar_url"):
+    limits = {"display_name": MAX_DISPLAYNAME_LEN, "city": MAX_CITY_LEN, "bio": MAX_BIO_LEN, "avatar_url": 500}
+    for col, maxlen in limits.items():
         if col in body:
             fields.append(f"{col}=?")
-            params.append((body[col] or "").strip())
+            params.append(trunc(body[col], maxlen))
     if not fields:
         return jsonify({"error": "Nothing to update."}), 400
     params.append(current_user["id"])
@@ -523,26 +609,21 @@ def auth_update(current_user):
 
 
 # ══════════════════════════════════════════════════
-# RECORDINGS
+# RECORDINGS  — auth required for upload
 # ══════════════════════════════════════════════════
 
 @app.route("/api/recordings", methods=["POST"])
 @limiter.limit("30 per hour")
-@optional_auth
+@require_auth   # ← was @optional_auth; now requires login to prevent anonymous spam
 def upload_recording(current_user):
     if "audio" not in request.files:
         return jsonify({"error": "No audio file. Send multipart field 'audio'."}), 400
 
     audio_file = request.files["audio"]
-    word_sd    = request.form.get("word_sd", "").strip()
-    word_en    = request.form.get("word_en", "").strip()
-    # Prefer user's display name if logged in
-    if current_user:
-        elder_name = current_user.get("display_name") or current_user.get("username") or "anonymous"
-        elder_city = current_user.get("city") or request.form.get("elder_city", "").strip()
-    else:
-        elder_name = request.form.get("elder_name", "anonymous").strip()
-        elder_city = request.form.get("elder_city", "").strip()
+    word_sd    = trunc(request.form.get("word_sd", ""), MAX_WORD_SD_LEN)
+    word_en    = trunc(request.form.get("word_en", ""), MAX_WORD_EN_LEN)
+    elder_name = current_user.get("display_name") or current_user.get("username") or "anonymous"
+    elder_city = current_user.get("city") or trunc(request.form.get("elder_city", ""), MAX_CITY_LEN)
 
     if not word_sd:
         return jsonify({"error": "word_sd is required."}), 400
@@ -567,7 +648,7 @@ def upload_recording(current_user):
 
     record = {
         "id":         rid,
-        "user_id":    current_user["id"] if current_user else None,
+        "user_id":    current_user["id"],
         "word_sd":    word_sd,
         "word_en":    word_en,
         "elder_name": elder_name,
@@ -589,14 +670,17 @@ def upload_recording(current_user):
                :filename, :mime_type, :file_size, :audio_url, :created_at)
         """, record)
 
+    # Bust leaderboard cache so new recording shows immediately
+    cache_bust("contributor_stats")
+
     return jsonify(record), 201
 
 
 @app.route("/api/recordings", methods=["GET"])
 def list_recordings():
-    word_sd    = request.args.get("word_sd", "").strip()
-    elder_name = request.args.get("elder_name", "").strip()
-    city       = request.args.get("city", "").strip()
+    word_sd    = trunc(request.args.get("word_sd", ""), MAX_WORD_SD_LEN)
+    elder_name = trunc(request.args.get("elder_name", ""), MAX_DISPLAYNAME_LEN)
+    city       = trunc(request.args.get("city", ""), MAX_CITY_LEN)
     user_id    = request.args.get("user_id", "").strip()
     try:
         limit  = min(int(request.args.get("limit", 50)), 200)
@@ -656,6 +740,7 @@ def delete_recording(rid, current_user):
         except Exception:
             pass
         conn.execute("DELETE FROM recordings WHERE id=?", (rid,))
+    cache_bust("contributor_stats")
     return jsonify({"deleted": True, "id": rid})
 
 
@@ -666,7 +751,6 @@ def delete_recording(rid, current_user):
 @app.route("/api/users/<uid>/profile", methods=["GET"])
 def get_user_profile(uid):
     with db_conn() as conn:
-        # Accept username or UUID
         user = conn.execute("SELECT * FROM users WHERE id=? OR username=?", (uid, uid)).fetchone()
         if not user:
             return jsonify({"error": "User not found."}), 404
@@ -684,8 +768,7 @@ def get_user_profile(uid):
 
 @app.route("/api/users", methods=["GET"])
 def list_users():
-    """Public list of users with recording counts (for search)."""
-    q = request.args.get("q", "").strip().lower()
+    q = trunc(request.args.get("q", ""), 60).lower()
     with db_conn() as conn:
         if q:
             rows = conn.execute("""
@@ -708,7 +791,7 @@ def list_users():
 @app.route("/api/stats", methods=["GET"])
 def get_stats():
     with db_conn() as conn:
-        contribs = build_contributor_stats(conn)
+        contribs  = build_contributor_stats(conn)
         word_rows = conn.execute("""
             SELECT word_sd, word_en, COUNT(*) as cnt FROM recordings
             GROUP BY word_sd ORDER BY cnt DESC
@@ -753,38 +836,46 @@ def get_leaderboard():
     return jsonify({"users": users, "total": len(contribs)})
 
 
-# ── Legacy name-based profile (kept for old links) ─
 @app.route("/api/profile", methods=["GET"])
 def get_profile_legacy():
-    name = request.args.get("name", "").strip()
+    """Legacy name-based profile. Now does a direct user lookup instead of full table scan."""
+    name = trunc(request.args.get("name", ""), MAX_DISPLAYNAME_LEN)
     if not name:
         return jsonify({"error": "name query param required."}), 400
+
     with db_conn() as conn:
-        contribs = build_contributor_stats(conn)
-    match = next((c for c in contribs if c["name"].lower() == name.lower()), None)
-    if not match:
-        return jsonify({"error": f"Contributor '{name}' not found."}), 404
-    match["earnedBadges"] = compute_badges(match)
-    return jsonify(match)
+        # Direct lookup by display_name or username — no full table scan
+        user = conn.execute("""
+            SELECT id FROM users
+            WHERE LOWER(display_name)=? OR LOWER(username)=?
+            LIMIT 1
+        """, (name.lower(), name.lower())).fetchone()
+
+        if not user:
+            return jsonify({"error": f"Contributor '{name}' not found."}), 404
+
+        stats = build_user_stats(conn, user["id"])
+        stats["name"] = name
+
+    stats["earnedBadges"] = compute_badges(stats)
+    return jsonify(stats)
 
 
 @app.route("/api/profile/share", methods=["POST"])
 @limiter.limit("100 per hour")
 @optional_auth
 def log_share(current_user):
-    body = request.get_json(silent=True) or {}
-    if current_user:
-        uid = current_user["id"]
-    else:
-        # Anonymous share logging not counted
+    if not current_user:
         return jsonify({"shares": 0})
 
+    uid = current_user["id"]
     with db_conn() as conn:
         conn.execute("""
             INSERT INTO shares (user_id, share_count) VALUES (?, 1)
             ON CONFLICT(user_id) DO UPDATE SET share_count = share_count + 1
         """, (uid,))
         row = conn.execute("SELECT share_count FROM shares WHERE user_id=?", (uid,)).fetchone()
+    cache_bust("contributor_stats")
     return jsonify({"shares": row["share_count"]})
 
 
@@ -804,7 +895,6 @@ def internal(e):      return jsonify({"error": "Internal server error."}), 500
 if __name__ == "__main__":
     host  = os.environ.get("HOST", "0.0.0.0")
     port  = int(os.environ.get("PORT", 5000))
-    debug = os.environ.get("FLASK_DEBUG", "0").lower() in ("1","true","yes")
-    print(f"Starting Sindhu Heritage API v4 on http://{host}:{port}")
-    app.run(host=host, port=port, debug=debug)
-    
+    print(f"Starting Sindhu Heritage API v4.1 on http://{host}:{port}")
+    app.run(host=host, port=port, debug=FLASK_DEBUG)
+  
