@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta http-equiv="X-Content-Type-Options" content="nosniff"/>
+<meta http-equiv="X-Frame-Options" content="DENY"/>
 <title>سنڌو — Sindhu Cultural Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -81,7 +83,6 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 .hero-sub{font-family:'Playfair Display',serif;font-style:italic;color:var(--muted);
   font-size:1.05rem;margin-top:5px;direction:ltr}
 
-/* SHARED: section divider label */
 .sec-label{
   font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.15em;
   text-transform:uppercase;color:var(--gold);direction:ltr;
@@ -89,7 +90,6 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 }
 .sec-label::after{content:'';flex:1;height:1px;background:var(--border)}
 
-/* SHARED: card */
 .card{
   background:var(--card);border:1px solid var(--border);
   border-radius:4px;padding:22px 26px;
@@ -103,7 +103,6 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 .card-corner::before{top:7px;right:7px;border-width:2px 2px 0 0}
 .card-corner::after{bottom:7px;left:7px;border-width:0 0 2px 2px}
 
-/* progress bar */
 .progress-bar{height:4px;background:rgba(212,168,67,.12);border-radius:2px;margin-bottom:18px;overflow:hidden}
 .progress-fill{height:100%;background:linear-gradient(90deg,var(--crimson),var(--gold));transition:width .4s ease;border-radius:2px}
 
@@ -171,32 +170,87 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 .quiz-next:hover{background:var(--rose)}
 
 /* ══════════════════════════════════════
-   SECTION 2 — HISTORY
+   SECTION 2 — HISTORY  (enhanced)
 ══════════════════════════════════════ */
+
+/* Era filter buttons */
+.era-filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:22px;direction:ltr}
+.era-filter-btn{
+  background:rgba(0,0,0,.3);border:1px solid var(--border);color:var(--muted);
+  padding:5px 14px;border-radius:20px;cursor:pointer;
+  font-family:'DM Mono',monospace;font-size:.7rem;transition:all .2s;
+  white-space:nowrap;
+}
+.era-filter-btn:hover{border-color:var(--gold);color:var(--cream)}
+.era-filter-btn.active{border-color:var(--gold);color:var(--gold-light);background:rgba(43,29,110,.7)}
+.era-filter-btn[data-era="ancient"].active   {color:var(--gold);border-color:var(--gold)}
+.era-filter-btn[data-era="medieval"].active  {color:var(--teal-light);border-color:var(--teal-light)}
+.era-filter-btn[data-era="earlymodern"].active{color:var(--muted);border-color:var(--muted)}
+.era-filter-btn[data-era="modern"].active    {color:var(--rose);border-color:var(--rose)}
+
+/* Timeline layout */
 .timeline{position:relative;padding-right:30px}
 .timeline::before{
   content:'';position:absolute;right:11px;top:0;bottom:0;width:2px;
-  background:linear-gradient(180deg,var(--crimson),var(--gold),var(--teal),var(--royal));
-  opacity:.45;
+  background:linear-gradient(180deg,var(--gold),var(--teal-light),var(--muted),var(--rose));
+  opacity:.4;
 }
-.tl-item{position:relative;margin-bottom:26px;animation:fadeUp .4s ease both}
-.tl-dot{position:absolute;right:-19px;top:20px;width:15px;height:15px;
-  background:var(--crimson);transform:rotate(45deg);z-index:2}
-.tl-dot.gold{background:var(--gold)}.tl-dot.teal{background:var(--teal-light)}
+.tl-item{position:relative;margin-bottom:20px;animation:fadeUp .4s ease both}
+.tl-item.hidden{display:none}
+.tl-dot{position:absolute;right:-19px;top:22px;width:14px;height:14px;
+  transform:rotate(45deg);z-index:2;transition:transform .2s;}
+.tl-dot.ancient  {background:var(--gold)}
+.tl-dot.medieval {background:var(--teal-light)}
+.tl-dot.earlymodern{background:var(--muted)}
+.tl-dot.modern   {background:var(--rose)}
+.tl-item:hover .tl-dot{transform:rotate(45deg) scale(1.3)}
+
 .tl-card{
   background:var(--card);border:1px solid var(--border);
-  border-radius:4px;padding:18px 22px;
+  border-radius:4px;padding:16px 20px;
   transition:border-color .2s;cursor:pointer;
 }
 .tl-card:hover{border-color:var(--gold)}
+.tl-card.expanded{border-color:rgba(212,168,67,.5)}
 .tl-card.expanded .tl-detail{display:block}
-.tl-era{font-family:'DM Mono',monospace;font-size:.72rem;direction:ltr;margin-bottom:5px}
-.era-ancient{color:var(--gold)}.era-islamic{color:var(--teal-light)}
-.era-colonial{color:var(--muted)}.era-modern{color:var(--rose)}
-.tl-title{font-size:1.2rem;color:var(--cream);text-align:right}
-.tl-hint{font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);direction:ltr;margin-top:5px;opacity:.55}
-.tl-detail{display:none;margin-top:11px;padding-top:11px;border-top:1px solid var(--border);
-  color:var(--muted);font-size:1rem;text-align:right;line-height:2}
+.tl-card.expanded .tl-hint{display:none}
+
+.tl-era-row{display:flex;align-items:center;gap:8px;margin-bottom:4px;direction:ltr}
+.tl-era{font-family:'DM Mono',monospace;font-size:.68rem;direction:ltr}
+.era-ancient   .tl-era{color:var(--gold)}
+.era-medieval  .tl-era{color:var(--teal-light)}
+.era-earlymodern .tl-era{color:var(--muted)}
+.era-modern    .tl-era{color:var(--rose)}
+
+.tl-ruling{font-family:'DM Mono',monospace;font-size:.62rem;color:rgba(184,168,152,.5);direction:ltr}
+.tl-era-tag{
+  font-family:'DM Mono',monospace;font-size:.58rem;padding:2px 7px;border-radius:10px;
+  text-transform:uppercase;letter-spacing:.06em;
+}
+.era-ancient   .tl-era-tag{background:rgba(212,168,67,.12);color:var(--gold)}
+.era-medieval  .tl-era-tag{background:rgba(42,184,165,.12);color:var(--teal-light)}
+.era-earlymodern .tl-era-tag{background:rgba(184,168,152,.1);color:var(--muted)}
+.era-modern    .tl-era-tag{background:rgba(232,64,74,.1);color:var(--rose)}
+
+.tl-title{font-size:1.15rem;color:var(--cream);text-align:right;margin-bottom:2px}
+.tl-ruler{font-family:'Playfair Display',serif;font-style:italic;color:var(--gold-light);
+  font-size:.88rem;text-align:right;opacity:.75}
+.tl-hint{font-family:'DM Mono',monospace;font-size:.65rem;color:var(--muted);
+  direction:ltr;margin-top:6px;opacity:.45}
+.tl-detail{
+  display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);
+  color:var(--muted);font-size:1rem;text-align:right;line-height:2;
+}
+.tl-detail .detail-en{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:.88rem;direction:ltr;text-align:left;
+  margin-top:7px;padding-top:7px;border-top:1px dashed rgba(212,168,67,.15);
+  color:rgba(184,168,152,.7);
+}
+
+/* History count badge */
+.tl-count{font-family:'DM Mono',monospace;font-size:.7rem;color:var(--muted);
+  direction:ltr;margin-bottom:14px;}
 
 /* ══════════════════════════════════════
    SECTION 3 — RECORD
@@ -279,15 +333,6 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 .sc-diamonds{display:flex;justify-content:center;gap:7px;margin:7px 0;position:relative;z-index:1}
 .sc-d{width:10px;height:10px;background:var(--crimson);transform:rotate(45deg)}
 
-.word-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
-.word-nav button{
-  background:none;border:1px solid var(--border);color:var(--muted);
-  padding:5px 14px;border-radius:3px;cursor:pointer;
-  font-family:'DM Mono',monospace;font-size:.75rem;transition:all .2s;direction:ltr;
-}
-.word-nav button:hover{border-color:var(--gold);color:var(--cream)}
-.word-counter{font-family:'DM Mono',monospace;font-size:.75rem;color:var(--muted);direction:ltr}
-
 /* ══════════════════════════════════════
    SECTION 4 — PROVERBS
 ══════════════════════════════════════ */
@@ -339,8 +384,6 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 /* ══════════════════════════════════════
    SECTION 5 — LEADERBOARD & BADGES
 ══════════════════════════════════════ */
-
-/* Profile setup row */
 .profile-setup{
   background:var(--card);border:1px solid var(--border);
   border-radius:4px;padding:20px 24px;margin-bottom:28px;
@@ -361,7 +404,6 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 }
 .setup-btn:hover{background:var(--rose)}
 
-/* My Profile card */
 .my-profile-card{
   background:var(--card);border:1px solid var(--border);
   border-radius:6px;padding:26px;margin-bottom:28px;
@@ -412,7 +454,6 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
   font-family:'DM Mono',monospace;font-size:.72rem;color:var(--cream);direction:ltr;
 }
 
-/* Leaderboard controls */
 .lb-controls{display:flex;gap:7px;margin-bottom:20px;flex-wrap:wrap;direction:ltr}
 .lb-ctrl{
   background:rgba(0,0,0,.3);border:1px solid var(--border);color:var(--muted);
@@ -422,7 +463,6 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 .lb-ctrl:hover{border-color:var(--gold);color:var(--cream)}
 .lb-ctrl.active{background:rgba(43,29,110,.8);border-color:var(--border);color:var(--gold-light)}
 
-/* Leaderboard rows */
 .leaderboard{display:flex;flex-direction:column;gap:9px;margin-bottom:40px}
 .lb-row{
   background:var(--card);border:1px solid var(--border);
@@ -456,7 +496,6 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 .lb-count-num{font-size:1.2rem;color:var(--gold-light);font-weight:700;display:block;line-height:1}
 .lb-count-lbl{font-size:.62rem;color:var(--muted)}
 
-/* Badge catalogue */
 .badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
 .badge-card{
   background:var(--card);border:1px solid var(--border);
@@ -480,8 +519,6 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 .badge-name-en{font-family:'DM Mono',monospace;font-size:.65rem;color:var(--muted);margin-top:2px;direction:ltr}
 .badge-desc{font-size:.72rem;color:var(--muted);font-family:'DM Mono',monospace;
   margin-top:5px;direction:ltr;line-height:1.5}
-.badge-req{font-size:.65rem;color:var(--muted);font-family:'DM Mono',monospace;
-  margin-top:7px;padding-top:7px;border-top:1px solid var(--border);direction:ltr}
 .tier-pip{
   position:absolute;top:9px;left:9px;
   font-family:'DM Mono',monospace;font-size:.58rem;
@@ -518,10 +555,8 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 .toast.show{transform:translateX(-50%) translateY(0)}
 
 /* ══════════════════════════════════════
-   RICH PROFILE PAGE
+   PROFILE SECTION
 ══════════════════════════════════════ */
-
-/* Guest state */
 .prf-guest-hero{
   text-align:center;padding:80px 20px 60px;max-width:480px;margin:0 auto;
 }
@@ -529,7 +564,6 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 .prf-guest-title{font-family:'Lateef',serif;font-size:2rem;color:var(--gold-light);margin-bottom:10px}
 .prf-guest-sub{font-family:'DM Mono',monospace;font-size:.78rem;color:var(--muted);line-height:1.7;direction:ltr}
 
-/* Header band */
 .prf-header{
   display:flex;align-items:flex-start;gap:22px;
   background:linear-gradient(135deg,rgba(43,29,110,.5),rgba(13,10,26,.8));
@@ -567,7 +601,6 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 .prf-joined{font-family:'DM Mono',monospace;font-size:.65rem;color:rgba(184,168,152,.4);margin-top:6px}
 .prf-header-actions{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
 
-/* Stats rings */
 .prf-stats-row{
   display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;
 }
@@ -595,7 +628,6 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
   text-transform:uppercase;letter-spacing:.06em;
 }
 
-/* Streak calendar */
 .prf-streak-card{
   background:var(--card);border:1px solid var(--border);border-radius:8px;
   padding:22px;margin-bottom:28px;
@@ -615,8 +647,7 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 }
 .prf-cal-day{
   aspect-ratio:1;border-radius:3px;background:rgba(255,255,255,.04);
-  cursor:default;transition:transform .1s;
-  position:relative;
+  cursor:default;transition:transform .1s;position:relative;
 }
 .prf-cal-day:hover{transform:scale(1.3);z-index:2}
 .prf-cal-day.recorded{background:var(--crimson);opacity:.9}
@@ -630,14 +661,11 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
   display:flex;align-items:center;gap:10px;direction:ltr;
   font-family:'DM Mono',monospace;font-size:.65rem;color:var(--muted);flex-wrap:wrap;
 }
-.prf-cal-dot{
-  width:10px;height:10px;border-radius:2px;flex-shrink:0;
-}
+.prf-cal-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
 .prf-cal-dot.inactive{background:rgba(255,255,255,.06)}
 .prf-cal-dot.active{background:var(--crimson)}
 .prf-cal-dot.today{background:var(--gold)}
 
-/* Medal showcase */
 .prf-medal-shelf{
   display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;
   padding:20px;background:var(--card);border:1px solid var(--border);
@@ -658,35 +686,38 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 .prf-medal.tier-silver .prf-medal-icon{filter:drop-shadow(0 0 4px #c0c0c0)}
 
 .prf-all-badges-toggle{
-  margin-bottom:28px;
-  font-family:'DM Mono',monospace;font-size:.75rem;color:var(--muted);
+  margin-bottom:28px;font-family:'DM Mono',monospace;font-size:.75rem;color:var(--muted);
 }
 .prf-all-badges-toggle summary{
-  cursor:pointer;padding:10px 0;
-  border-top:1px solid var(--border);color:var(--gold);
+  cursor:pointer;padding:10px 0;border-top:1px solid var(--border);color:var(--gold);
   list-style:none;display:flex;align-items:center;gap:6px;
 }
 .prf-all-badges-toggle summary::before{content:'▸ '}
 .prf-all-badges-toggle[open] summary::before{content:'▾ '}
 
-/* Responsive */
-@media(max-width:768px){
-  .prf-stats-row{grid-template-columns:repeat(2,1fr)}
+.activity-item{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:4px;padding:13px 16px;margin-bottom:9px;
+  display:flex;align-items:center;gap:14px;direction:ltr;
+  transition:border-color .2s;
 }
-@media(max-width:600px){
-  .prf-header{flex-direction:column;align-items:center;text-align:center;padding:20px 16px}
-  .prf-meta{justify-content:center}
-  .prf-header-actions{flex-direction:row;justify-content:center}
-  .prf-stats-row{grid-template-columns:repeat(2,1fr)}
-  .prf-streak-top{gap:20px;justify-content:center}
-  .prf-streak-big{font-size:1.6rem}
-  .prf-calendar{gap:3px}
+.activity-item:hover{border-color:var(--gold)}
+.ai-word{font-size:1.3rem;color:var(--gold-light);flex:1;text-align:right;direction:rtl}
+.ai-en{font-family:'Playfair Display',serif;font-style:italic;color:var(--muted);font-size:.85rem}
+.ai-date{font-family:'DM Mono',monospace;font-size:.62rem;color:rgba(184,168,152,.5)}
+.ai-play{
+  background:rgba(192,39,45,.15);border:1px solid rgba(192,39,45,.3);
+  color:var(--rose);width:32px;height:32px;border-radius:50%;
+  cursor:pointer;font-size:.85rem;transition:all .2s;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
 }
+.ai-play:hover{background:var(--crimson);color:white;border-color:var(--crimson)}
 
-/* ══════════════════════════════════════
-   RESPONSIVE
-══════════════════════════════════════ */
-.hidden{display:none!important}
+.edit-profile-form{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:6px;padding:22px;margin-bottom:22px;display:none;
+}
+.edit-profile-form.open{display:block}
 
 /* ══════════════════════════════════════
    HOMEPAGE
@@ -698,7 +729,6 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 }
 #homepage.hidden{display:none}
 
-/* ── Animated background canvas ── */
 .hp-bg{
   position:absolute;inset:0;z-index:0;
   background:
@@ -711,7 +741,6 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
   background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size:200px;
 }
-/* floating Sindhi letters in background */
 .hp-letters{
   position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;
 }
@@ -725,7 +754,6 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
   50%{transform:translateY(-30px) rotate(4deg)}
 }
 
-/* ── Nav on homepage ── */
 .hp-nav{
   position:relative;z-index:10;
   display:flex;align-items:center;justify-content:space-between;
@@ -748,12 +776,9 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
   transition:all .22s;white-space:nowrap;
 }
 .hp-btn:hover{border-color:var(--gold);color:var(--cream);background:rgba(212,168,67,.08)}
-.hp-btn.primary{
-  background:var(--crimson);border-color:var(--crimson);color:white;
-}
+.hp-btn.primary{background:var(--crimson);border-color:var(--crimson);color:white;}
 .hp-btn.primary:hover{background:var(--rose);border-color:var(--rose)}
 
-/* ── Main hero content ── */
 .hp-hero{
   position:relative;z-index:5;
   flex:1;display:flex;flex-direction:column;
@@ -768,36 +793,27 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
   display:flex;align-items:center;gap:10px;
   animation:fadeUp .8s .1s both;
 }
-.hp-eyebrow::before,.hp-eyebrow::after{
-  content:'';width:30px;height:1px;background:var(--gold);opacity:.5;
-}
+.hp-eyebrow::before,.hp-eyebrow::after{content:'';width:30px;height:1px;background:var(--gold);opacity:.5;}
 .hp-title{
   font-family:'Lateef',serif;
   font-size:clamp(3rem,10vw,7.5rem);
   color:var(--gold-light);line-height:1.05;
-  margin-bottom:14px;
-  animation:fadeUp .8s .2s both;
+  margin-bottom:14px;animation:fadeUp .8s .2s both;
 }
 .hp-title-en{
-  display:block;
-  font-family:'Playfair Display',serif;font-style:italic;font-weight:400;
-  font-size:clamp(1.1rem,3.5vw,2.2rem);
-  color:var(--cream);opacity:.85;
+  display:block;font-family:'Playfair Display',serif;font-style:italic;font-weight:400;
+  font-size:clamp(1.1rem,3.5vw,2.2rem);color:var(--cream);opacity:.85;
   animation:fadeUp .8s .3s both;
 }
 .hp-tagline{
   font-family:'Playfair Display',serif;font-style:italic;
   font-size:clamp(.95rem,2.2vw,1.3rem);
   color:var(--muted);max-width:580px;line-height:1.7;
-  margin:18px auto 0;direction:ltr;
-  animation:fadeUp .8s .4s both;
+  margin:18px auto 0;direction:ltr;animation:fadeUp .8s .4s both;
 }
-
-/* ── CTA buttons ── */
 .hp-cta{
   display:flex;gap:14px;margin-top:40px;
-  flex-wrap:wrap;justify-content:center;
-  animation:fadeUp .8s .5s both;
+  flex-wrap:wrap;justify-content:center;animation:fadeUp .8s .5s both;
 }
 .hp-cta-primary{
   background:var(--crimson);border:none;color:white;
@@ -806,32 +822,25 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
   transition:all .22s;letter-spacing:.02em;
   box-shadow:0 4px 24px rgba(192,39,45,.4);
 }
-.hp-cta-primary:hover{
-  background:var(--rose);transform:translateY(-2px);
-  box-shadow:0 8px 32px rgba(192,39,45,.5);
-}
+.hp-cta-primary:hover{background:var(--rose);transform:translateY(-2px);box-shadow:0 8px 32px rgba(192,39,45,.5);}
 .hp-cta-secondary{
   background:none;border:1px solid rgba(250,243,224,.25);color:var(--cream);
   padding:15px 32px;border-radius:4px;cursor:pointer;
-  font-family:'DM Mono',monospace;font-size:.82rem;
-  transition:all .22s;
+  font-family:'DM Mono',monospace;font-size:.82rem;transition:all .22s;
 }
 .hp-cta-secondary:hover{border-color:var(--gold-light);color:var(--gold-light)}
 
-/* ── Live stats bar ── */
 .hp-stats{
   position:relative;z-index:5;
   display:flex;justify-content:center;gap:clamp(24px,6vw,80px);
   padding:28px clamp(20px,5vw,60px);
   border-top:1px solid rgba(212,168,67,.12);
   background:rgba(13,10,26,.45);backdrop-filter:blur(10px);
-  direction:ltr;
-  animation:fadeUp .8s .6s both;
+  direction:ltr;animation:fadeUp .8s .6s both;
 }
 .hp-stat{text-align:center}
 .hp-stat-num{
-  display:block;
-  font-family:'DM Mono',monospace;font-size:clamp(1.6rem,4vw,2.4rem);
+  display:block;font-family:'DM Mono',monospace;font-size:clamp(1.6rem,4vw,2.4rem);
   color:var(--gold-light);font-weight:700;line-height:1;
 }
 .hp-stat-lbl{
@@ -839,11 +848,29 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
   color:var(--muted);letter-spacing:.08em;text-transform:uppercase;
   margin-top:4px;display:block;
 }
+.hp-enter{
+  display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px;cursor:pointer;
+  font-family:'DM Mono',monospace;font-size:.72rem;color:rgba(184,168,152,.5);
+  transition:color .2s;animation:fadeUp .8s .7s both;position:relative;z-index:5;
+}
+.hp-enter:hover{color:var(--muted)}
+.hp-enter-arrow{font-size:1.2rem;animation:bounce 2s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
 
-/* ── Feature strip (below homepage) ── */
+.hp-welcome{
+  display:none;position:relative;z-index:5;
+  background:rgba(43,29,110,.35);border-bottom:1px solid var(--border);
+  padding:12px clamp(20px,5vw,60px);direction:ltr;
+  align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  animation:fadeUp .5s both;
+}
+.hp-welcome.show{display:flex}
+.hp-welcome-text{font-family:'DM Mono',monospace;font-size:.78rem;color:var(--cream);}
+.hp-welcome-text strong{color:var(--gold-light)}
+.hp-welcome-actions{display:flex;gap:9px;flex-wrap:wrap}
+
 #hp-features{
-  position:relative;z-index:5;
-  background:var(--deep);
+  position:relative;z-index:5;background:var(--deep);
   padding:clamp(60px,10vh,100px) clamp(20px,5vw,60px);
 }
 .hp-features-grid{
@@ -856,68 +883,14 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
   transition:border-color .25s,transform .25s;
 }
 .hp-feat:hover{border-color:var(--gold);transform:translateY(-4px)}
-.hp-feat-link{
-  font-family:'DM Mono',monospace;font-size:.7rem;color:var(--gold);
-  margin-top:14px;opacity:0;transition:opacity .2s;direction:ltr;
-}
+.hp-feat-link{font-family:'DM Mono',monospace;font-size:.7rem;color:var(--gold);
+  margin-top:14px;opacity:0;transition:opacity .2s;direction:ltr;}
 .hp-feat:hover .hp-feat-link{opacity:1}
 .hp-feat-icon{font-size:2.2rem;margin-bottom:14px;display:block}
-.hp-feat-title{
-  font-family:'Playfair Display',serif;font-size:1.15rem;
-  color:var(--gold-light);margin-bottom:8px;
-}
-.hp-feat-desc{
-  font-family:'DM Mono',monospace;font-size:.74rem;
-  color:var(--muted);line-height:1.7;direction:ltr;
-}
+.hp-feat-title{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--gold-light);margin-bottom:8px;}
+.hp-feat-desc{font-family:'DM Mono',monospace;font-size:.74rem;color:var(--muted);line-height:1.7;direction:ltr;}
 
-/* ── Enter app link ── */
-.hp-enter{
-  display:flex;flex-direction:column;align-items:center;gap:8px;
-  padding:18px;cursor:pointer;
-  font-family:'DM Mono',monospace;font-size:.72rem;
-  color:rgba(184,168,152,.5);transition:color .2s;
-  animation:fadeUp .8s .7s both;
-  position:relative;z-index:5;
-}
-.hp-enter:hover{color:var(--muted)}
-.hp-enter-arrow{font-size:1.2rem;animation:bounce 2s ease-in-out infinite}
-@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
-
-/* ── Welcome back strip (logged in) ── */
-.hp-welcome{
-  display:none;
-  position:relative;z-index:5;
-  background:rgba(43,29,110,.35);border-bottom:1px solid var(--border);
-  padding:12px clamp(20px,5vw,60px);direction:ltr;
-  align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
-  animation:fadeUp .5s both;
-}
-.hp-welcome.show{display:flex}
-.hp-welcome-text{
-  font-family:'DM Mono',monospace;font-size:.78rem;color:var(--cream);
-}
-.hp-welcome-text strong{color:var(--gold-light)}
-.hp-welcome-actions{display:flex;gap:9px;flex-wrap:wrap}
-
-/* shared fadeUp */
-@keyframes fadeUp{
-  from{opacity:0;transform:translateY(22px)}
-  to{opacity:1;transform:translateY(0)}
-}
-
-@media(max-width:768px){
-  .hp-features-grid{grid-template-columns:1fr}
-  .hp-stats{gap:24px}
-}
-@media(max-width:600px){
-  .hp-nav{padding:16px 16px}
-  .hp-cta{flex-direction:column;align-items:center}
-  .hp-cta-primary,.hp-cta-secondary{width:100%;max-width:280px}
-  .hp-features-grid{grid-template-columns:1fr}
-  .hp-feat{padding:20px 16px}
-}
-
+/* ── AUTH MODAL ── */
 .modal-overlay{
   position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);
   z-index:400;display:flex;align-items:center;justify-content:center;padding:16px;
@@ -973,7 +946,6 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
   font-family:'DM Mono',monospace;font-size:.65rem;color:var(--muted)}
 .divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
 
-/* nav auth area */
 .nav-auth{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .nav-auth-btn{
   background:none;border:1px solid var(--border);color:var(--muted);
@@ -991,34 +963,6 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 }
 .nav-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 
-/* ══════════════════════════════════════
-   PROFILE SECTION
-══════════════════════════════════════ */
-.profile-hero{
-  display:flex;align-items:center;gap:22px;
-  background:var(--card);border:1px solid var(--border);
-  border-radius:6px;padding:26px;margin-bottom:22px;direction:ltr;
-  position:relative;overflow:hidden;
-}
-.profile-hero::after{
-  content:'سنڌو';position:absolute;top:50%;right:-10px;
-  transform:translateY(-50%);font-size:7rem;
-  color:rgba(212,168,67,.04);font-family:'Lateef',serif;pointer-events:none;
-}
-.ph-avatar{
-  width:76px;height:76px;border-radius:50%;border:2px solid var(--border);
-  background:linear-gradient(135deg,var(--crimson),var(--royal));
-  display:flex;align-items:center;justify-content:center;
-  font-family:'DM Mono',monospace;font-size:1.7rem;color:var(--gold-light);
-  font-weight:700;flex-shrink:0;overflow:hidden;
-}
-.ph-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-.ph-info{flex:1;min-width:0}
-.ph-name{font-size:1.5rem;color:var(--gold-light);line-height:1.2}
-.ph-username{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--muted);margin-top:2px}
-.ph-city{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--teal-light);margin-top:2px}
-.ph-bio{font-size:.9rem;color:var(--muted);margin-top:6px;font-family:'Playfair Display',serif;font-style:italic}
-.ph-joined{font-family:'DM Mono',monospace;font-size:.65rem;color:rgba(184,168,152,.5);margin-top:6px}
 .ph-edit-btn{
   background:none;border:1px solid var(--border);color:var(--muted);
   padding:5px 12px;border-radius:3px;cursor:pointer;
@@ -1026,127 +970,73 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 }
 .ph-edit-btn:hover{border-color:var(--gold);color:var(--cream)}
 
-.profile-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
-.ps-card{
-  background:var(--card);border:1px solid var(--border);
-  border-radius:4px;padding:14px;text-align:center;
-}
-.ps-num{font-size:1.6rem;color:var(--gold-light);font-family:'DM Mono',monospace;
-  font-weight:700;display:block;line-height:1}
-.ps-lbl{font-size:.62rem;color:var(--muted);font-family:'DM Mono',monospace;direction:ltr}
-
-.activity-item{
-  background:var(--card);border:1px solid var(--border);
-  border-radius:4px;padding:13px 16px;margin-bottom:9px;
-  display:flex;align-items:center;gap:14px;direction:ltr;
-  transition:border-color .2s;
-}
-.activity-item:hover{border-color:var(--gold)}
-.ai-word{font-size:1.3rem;color:var(--gold-light);flex:1;text-align:right;direction:rtl}
-.ai-en{font-family:'Playfair Display',serif;font-style:italic;color:var(--muted);font-size:.85rem}
-.ai-date{font-family:'DM Mono',monospace;font-size:.62rem;color:rgba(184,168,152,.5)}
-.ai-play{
-  background:rgba(192,39,45,.15);border:1px solid rgba(192,39,45,.3);
-  color:var(--rose);width:32px;height:32px;border-radius:50%;
-  cursor:pointer;font-size:.85rem;transition:all .2s;flex-shrink:0;
-  display:flex;align-items:center;justify-content:center;
-}
-.ai-play:hover{background:var(--crimson);color:white;border-color:var(--crimson)}
-
-.edit-profile-form{
-  background:var(--card);border:1px solid var(--border);
-  border-radius:6px;padding:22px;margin-bottom:22px;display:none;
-}
-.edit-profile-form.open{display:block}
-
-.profile-login-prompt{
-  text-align:center;padding:60px 20px;
-  font-family:'DM Mono',monospace;color:var(--muted);
-}
-.plp-icon{font-size:3rem;margin-bottom:14px}
-.plp-text{font-size:.82rem;margin-bottom:18px;direction:ltr}
-
 .quick-chip{
   background:rgba(0,0,0,.3);border:1px solid var(--border);
   color:var(--muted);padding:4px 12px;border-radius:20px;cursor:pointer;
-  font-family:'Lateef',serif;font-size:.95rem;transition:all .18s;
-  white-space:nowrap;
+  font-family:'Lateef',serif;font-size:.95rem;transition:all .18s;white-space:nowrap;
 }
 .quick-chip:hover{border-color:var(--gold);color:var(--gold-light);background:rgba(43,29,110,.5)}
 .quick-chip.selected{border-color:var(--crimson);color:var(--cream);background:rgba(192,39,45,.2)}
 
-/* hide scrollbar on nav tabs but keep scroll behaviour */
+.hidden{display:none!important}
 .nav-tabs{scrollbar-width:none}
 .nav-tabs::-webkit-scrollbar{display:none}
 
-/* tablet: tighten spacing slightly */
+/* ══════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════ */
 @media(max-width:768px){
-  .profile-stats{grid-template-columns:repeat(2,1fr)}
-  .mp-stats{grid-template-columns:1fr 1fr}
+  .prf-stats-row{grid-template-columns:repeat(2,1fr)}
   .nav-inner{height:auto;padding:8px 0;flex-wrap:wrap;gap:6px}
   .nav-tabs{order:2;width:100%;justify-content:center}
   .nav-logo{order:1}
   .nav-auth{order:3;margin-left:auto}
+  .hp-features-grid{grid-template-columns:1fr}
+  .hp-stats{gap:24px}
+  @media(max-width:600px){
+    .prf-header{flex-direction:column;align-items:center;text-align:center;padding:20px 16px}
+    .prf-meta{justify-content:center}
+    .prf-header-actions{flex-direction:row;justify-content:center}
+    .prf-stats-row{grid-template-columns:repeat(2,1fr)}
+  }
 }
-
 @media(max-width:600px){
-  /* ── Profile ── */
-  .profile-stats{grid-template-columns:1fr 1fr}
-  .profile-hero{flex-direction:column;text-align:center;padding:18px 14px}
-  .ph-info{text-align:center}
-  .ph-avatar{width:58px;height:58px;font-size:1.3rem}
-  .ph-name{font-size:1.2rem}
-  .edit-profile-form{padding:16px}
-  .edit-profile-form > div[style]{grid-template-columns:1fr !important}
-
-  /* ── Nav ── */
   .nav-tab{padding:4px 9px;font-size:.66rem}
-  .nav-logo span{display:none}  /* hide "Sindhu" subtitle on mobile */
+  .nav-logo span{display:none}
   .nav-auth-btn{padding:3px 8px;font-size:.65rem}
-
-  /* ── Content ── */
   .container{padding:32px 14px 80px}
   .card{padding:16px}
   .learn-grid{grid-template-columns:1fr 1fr}
   .quiz-options{grid-template-columns:1fr}
   .elder-info{grid-template-columns:1fr}
   .record-actions{grid-template-columns:1fr}
-
-  /* ── Leaderboard ── */
   .lb-row{grid-template-columns:34px 1fr auto;gap:8px}
   .lb-count{display:none}
-  .lb-badges{display:none}  /* too cramped on mobile */
+  .lb-badges{display:none}
   .mp-stats{grid-template-columns:1fr 1fr}
   .badge-grid{grid-template-columns:1fr 1fr}
   .lb-controls{flex-direction:column}
-  .lb-controls input,.lb-controls select,.lb-controls button{width:100%;box-sizing:border-box}
-
-  /* ── Hero text ── */
   .hero-title{font-size:clamp(1.6rem,6vw,2.4rem)}
   .hero-sub{font-size:.82rem}
-
-  /* ── Modal ── */
   .modal{padding:22px 16px}
   .modal-title{font-size:1.15rem}
-
-  /* ── Record section ── */
   .record-hero{padding:14px}
-  .record-prompt{font-size:1rem}
-  #rec-word-input{font-size:1.05rem !important}
-
-  /* ── Activity feed ── */
-  .activity-item{padding:10px 12px;gap:10px}
-  .ai-word{font-size:1.1rem}
+  .hp-nav{padding:16px}
+  .hp-cta{flex-direction:column;align-items:center}
+  .hp-cta-primary,.hp-cta-secondary{width:100%;max-width:280px}
+  .hp-features-grid{grid-template-columns:1fr}
+  .era-filters{gap:5px}
+  .tl-card{padding:12px 14px}
+  .tl-title{font-size:1rem}
 }
 </style>
 </head>
 <body>
+
 <!-- ══════════════════════════════════════════════
-     HOMEPAGE — full-bleed landing
+     HOMEPAGE
 ══════════════════════════════════════════════ -->
 <div id="homepage">
-
-  <!-- Animated background layers -->
   <div class="hp-bg"></div>
   <div class="hp-grain"></div>
   <div class="hp-letters" aria-hidden="true">
@@ -1157,11 +1047,8 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
     <span class="hp-letter" style="top:40%;left:46%;animation-delay:7s;font-size:3.5rem;opacity:.03">ٻ</span>
   </div>
 
-  <!-- Welcome-back bar (shown only when logged in) -->
   <div class="hp-welcome" id="hp-welcome">
-    <div class="hp-welcome-text">
-      خوش آمديد &nbsp;·&nbsp; Welcome back, <strong id="hp-welcome-name">friend</strong>
-    </div>
+    <div class="hp-welcome-text">خوش آمديد &nbsp;·&nbsp; Welcome back, <strong id="hp-welcome-name">friend</strong></div>
     <div class="hp-welcome-actions">
       <button class="hp-btn" onclick="enterApp('record')">🎙 Record</button>
       <button class="hp-btn" onclick="enterApp('profile')">👤 My Profile</button>
@@ -1169,7 +1056,6 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
     </div>
   </div>
 
-  <!-- Homepage nav -->
   <nav class="hp-nav">
     <div class="hp-logo">سنڌو <span class="hp-logo-en">Sindhu</span></div>
     <div class="hp-nav-right" id="hp-nav-right">
@@ -1178,84 +1064,54 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
     </div>
   </nav>
 
-  <!-- Main hero -->
   <div class="hp-hero">
     <div class="hp-eyebrow">Sindhi Cultural Heritage Project</div>
-
-    <h1 class="hp-title">
-      سنڌو
-      <span class="hp-title-en">Before the words are gone</span>
-    </h1>
-
-    <p class="hp-tagline">
-      Sindhi is disappearing. Every elder who passes takes a universe of words with them.
-      Sindhu is a living archive — record your elders' voices, preserve the language,
-      and keep the culture alive for generations to come.
-    </p>
-
+    <h1 class="hp-title">سنڌو<span class="hp-title-en">Before the words are gone</span></h1>
+    <p class="hp-tagline">Sindhi is disappearing. Every elder who passes takes a universe of words with them. Sindhu is a living archive — record your elders' voices, preserve the language, and keep the culture alive for generations to come.</p>
     <div class="hp-cta">
-      <button class="hp-cta-primary" onclick="openAuthModal('register')">
-        شروع ڪريو — Start Preserving
-      </button>
-      <button class="hp-cta-secondary" onclick="enterApp('learn')">
-        Explore the app →
-      </button>
+      <button class="hp-cta-primary" onclick="openAuthModal('register')">شروع ڪريو — Start Preserving</button>
+      <button class="hp-cta-secondary" onclick="enterApp('learn')">Explore the app →</button>
     </div>
-
     <div class="hp-enter" onclick="enterApp('learn')" title="Enter app">
       <span>scroll to explore</span>
       <span class="hp-enter-arrow">↓</span>
     </div>
   </div>
 
-  <!-- Live stats bar -->
   <div class="hp-stats" id="hp-stats">
-    <div class="hp-stat">
-      <span class="hp-stat-num" id="hp-stat-recordings">—</span>
-      <span class="hp-stat-lbl">voices recorded</span>
-    </div>
-    <div class="hp-stat">
-      <span class="hp-stat-num" id="hp-stat-words">—</span>
-      <span class="hp-stat-lbl">unique words</span>
-    </div>
-    <div class="hp-stat">
-      <span class="hp-stat-num" id="hp-stat-contributors">—</span>
-      <span class="hp-stat-lbl">contributors</span>
-    </div>
+    <div class="hp-stat"><span class="hp-stat-num" id="hp-stat-recordings">—</span><span class="hp-stat-lbl">voices recorded</span></div>
+    <div class="hp-stat"><span class="hp-stat-num" id="hp-stat-words">—</span><span class="hp-stat-lbl">unique words</span></div>
+    <div class="hp-stat"><span class="hp-stat-num" id="hp-stat-contributors">—</span><span class="hp-stat-lbl">contributors</span></div>
   </div>
+</div>
 
-</div><!-- /#homepage -->
-
-<!-- Feature section below fold -->
 <div id="hp-features">
   <div class="hp-features-grid">
-    <div class="hp-feat" onclick="enterApp('record')" style="cursor:pointer" role="button" tabindex="0" onkeydown="if(event.key==='Enter')enterApp('record')">
+    <div class="hp-feat" onclick="enterApp('record')" style="cursor:pointer" role="button" tabindex="0">
       <span class="hp-feat-icon">🎙</span>
       <div class="hp-feat-title">Record Any Word</div>
-      <div class="hp-feat-desc">Type any Sindhi word or sentence, hit record, and upload your elder's voice directly to our archive. Any word, any dialect, any region.</div>
+      <div class="hp-feat-desc">Type any Sindhi word or sentence, hit record, and upload your elder's voice directly to our archive.</div>
       <div class="hp-feat-link">Start recording →</div>
     </div>
-    <div class="hp-feat" onclick="enterApp('learn')" style="cursor:pointer" role="button" tabindex="0" onkeydown="if(event.key==='Enter')enterApp('learn')">
+    <div class="hp-feat" onclick="enterApp('learn')" style="cursor:pointer" role="button" tabindex="0">
       <span class="hp-feat-icon">📜</span>
       <div class="hp-feat-title">Learn & Explore</div>
-      <div class="hp-feat-desc">Lessons, quizzes, proverbs, and a timeline of Sindhi history — from Mohenjo-daro to the modern diaspora.</div>
+      <div class="hp-feat-desc">Lessons, quizzes, proverbs, and a full timeline of Sindhi history — from Mohenjo-daro to the modern diaspora.</div>
       <div class="hp-feat-link">Start learning →</div>
     </div>
-    <div class="hp-feat" onclick="enterApp('leaders')" style="cursor:pointer" role="button" tabindex="0" onkeydown="if(event.key==='Enter')enterApp('leaders')">
+    <div class="hp-feat" onclick="enterApp('leaders')" style="cursor:pointer" role="button" tabindex="0">
       <span class="hp-feat-icon">🏆</span>
       <div class="hp-feat-title">Earn Recognition</div>
-      <div class="hp-feat-desc">Build your profile, earn heritage badges, and appear on the community leaderboard. Every recording counts.</div>
+      <div class="hp-feat-desc">Build your profile, earn heritage badges, and appear on the community leaderboard.</div>
       <div class="hp-feat-link">View leaderboard →</div>
     </div>
   </div>
   <div style="text-align:center;margin-top:48px">
-    <button class="hp-cta-primary" onclick="enterApp('learn')" style="font-size:1.1rem;padding:13px 32px">
-      Enter Sindhu →
-    </button>
+    <button class="hp-cta-primary" onclick="enterApp('learn')" style="font-size:1.1rem;padding:13px 32px">Enter Sindhu →</button>
   </div>
 </div>
 
-<!-- ══ MAIN APP NAV (hidden until user enters) ══ -->
+<!-- ══ MAIN APP SHELL ══ -->
 <div id="app-shell" class="hidden">
 
 <nav>
@@ -1276,7 +1132,7 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
   </div>
 </nav>
 
-<!-- ══ AUTH MODAL ══════════════════════════════ -->
+<!-- AUTH MODAL -->
 <div class="modal-overlay" id="auth-modal" onclick="closeAuthModal(event)">
   <div class="modal">
     <button class="modal-close" onclick="closeAuthModal()">✕</button>
@@ -1286,11 +1142,9 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
       <button class="auth-tab active" id="atab-login"    onclick="switchAuthTab('login')">Login</button>
       <button class="auth-tab"        id="atab-register" onclick="switchAuthTab('register')">Create Account</button>
     </div>
-
-    <!-- Login form -->
     <div class="auth-form active" id="aform-login">
-      <div class="field"><label>Username</label><input id="li-username" type="text" placeholder="your_username" autocomplete="username"/></div>
-      <div class="field"><label>Password</label><input id="li-password" type="password" placeholder="••••••••" autocomplete="current-password"/></div>
+      <div class="field"><label>Username</label><input id="li-username" type="text" placeholder="your_username" autocomplete="username" maxlength="30"/></div>
+      <div class="field"><label>Password</label><input id="li-password" type="password" placeholder="••••••••" autocomplete="current-password" maxlength="128"/></div>
       <div class="auth-err" id="li-err"></div>
       <button class="auth-submit" onclick="doLogin()">Login →</button>
       <div class="divider">or</div>
@@ -1299,13 +1153,11 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
         Continue with Google
       </button>
     </div>
-
-    <!-- Register form -->
     <div class="auth-form" id="aform-register">
-      <div class="field"><label>Username <span style="color:var(--muted)">(letters, numbers, _ . -)</span></label><input id="re-username" type="text" placeholder="fatima_sindhi" autocomplete="username"/></div>
-      <div class="field"><label>Display Name</label><input id="re-displayname" type="text" placeholder="Fatima Soomro"/></div>
-      <div class="field"><label>Password <span style="color:var(--muted)">(min 6 chars)</span></label><input id="re-password" type="password" placeholder="••••••••" autocomplete="new-password"/></div>
-      <div class="field"><label>City / Region <span style="color:var(--muted)">(optional)</span></label><input id="re-city" type="text" placeholder="Hyderabad, Karachi…"/></div>
+      <div class="field"><label>Username <span style="color:var(--muted)">(letters, numbers, _ . -)</span></label><input id="re-username" type="text" placeholder="fatima_sindhi" autocomplete="username" maxlength="30"/></div>
+      <div class="field"><label>Display Name</label><input id="re-displayname" type="text" placeholder="Fatima Soomro" maxlength="80"/></div>
+      <div class="field"><label>Password <span style="color:var(--muted)">(min 6 chars)</span></label><input id="re-password" type="password" placeholder="••••••••" autocomplete="new-password" maxlength="128"/></div>
+      <div class="field"><label>City / Region <span style="color:var(--muted)">(optional)</span></label><input id="re-city" type="text" placeholder="Hyderabad, Karachi…" maxlength="60"/></div>
       <div class="auth-err" id="re-err"></div>
       <button class="auth-submit" onclick="doRegister()">Create Account →</button>
       <div class="divider">or</div>
@@ -1319,33 +1171,42 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 
 <div class="container">
 
-<!-- ══ SECTION: LEARN ══════════════════════════ -->
+<!-- ══ LEARN ══ -->
 <div class="section active" id="section-learn">
   <div class="hero">
     <div class="hero-diamonds"><div class="diamond sm"></div><div class="diamond"></div><div class="diamond sm"></div></div>
     <h1 class="hero-title">سنڌي سکو</h1>
     <p class="hero-sub">Learn Sindhi — for kids and adults</p>
   </div>
-  <div id="lessons-grid-view">
-    <div class="learn-grid" id="lessons-grid"></div>
-  </div>
+  <div id="lessons-grid-view"><div class="learn-grid" id="lessons-grid"></div></div>
   <div class="lesson-view" id="lesson-view">
     <button class="lesson-back" onclick="backToLessons()">← back to lessons</button>
     <div class="card card-corner" id="lesson-content"></div>
   </div>
 </div>
 
-<!-- ══ SECTION: HISTORY ════════════════════════ -->
+<!-- ══ HISTORY ══ -->
 <div class="section" id="section-history">
   <div class="hero">
     <div class="hero-diamonds"><div class="diamond sm"></div><div class="diamond"></div><div class="diamond sm"></div></div>
     <h1 class="hero-title">سنڌ جي تاريخ</h1>
-    <p class="hero-sub">From Mohenjo-daro to the modern diaspora</p>
+    <p class="hero-sub">A century-by-century chronicle — from Mohenjo-daro to the modern diaspora</p>
   </div>
+
+  <!-- Era filter buttons -->
+  <div class="era-filters">
+    <button class="era-filter-btn active" data-era="all" onclick="filterEra('all',this)">All Eras</button>
+    <button class="era-filter-btn" data-era="ancient"    onclick="filterEra('ancient',this)">⚱ Ancient (3300 BCE–632 CE)</button>
+    <button class="era-filter-btn" data-era="medieval"   onclick="filterEra('medieval',this)">⚔ Medieval (632–1591 CE)</button>
+    <button class="era-filter-btn" data-era="earlymodern" onclick="filterEra('earlymodern',this)">📜 Early Modern (1591–1947)</button>
+    <button class="era-filter-btn" data-era="modern"     onclick="filterEra('modern',this)">🇵🇰 Modern (1947–Present)</button>
+  </div>
+
+  <div class="tl-count" id="tl-count"></div>
   <div class="timeline" id="timeline"></div>
 </div>
 
-<!-- ══ SECTION: RECORD ════════════════════════ -->
+<!-- ══ RECORD ══ -->
 <div class="section" id="section-record">
   <div class="hero">
     <div class="hero-diamonds"><div class="diamond sm"></div><div class="diamond"></div><div class="diamond sm"></div></div>
@@ -1359,24 +1220,23 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
         <div class="elder-field">
           <label>Sindhi word / sentence — سنڌي لفظ يا جملو</label>
           <input type="text" id="rec-word-input" placeholder="مثال: گهر، اَماءُ، مهرباني…" dir="rtl"
-            oninput="onWordInput()" style="font-size:1.25rem;padding:10px 14px" />
+            oninput="onWordInput()" style="font-size:1.25rem;padding:10px 14px" maxlength="200"/>
         </div>
         <div class="elder-field">
           <label>Meaning in English (optional)</label>
-          <input type="text" id="rec-meaning-input" placeholder="e.g. Home, Mother, Thank you…" dir="ltr" />
+          <input type="text" id="rec-meaning-input" placeholder="e.g. Home, Mother, Thank you…" dir="ltr" maxlength="200"/>
         </div>
       </div>
-      <!-- quick-pick chips from the curated list -->
       <div id="quick-chips" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:7px;direction:rtl"></div>
     </div>
     <div class="elder-info" style="margin-top:14px">
       <div class="elder-field">
         <label>Your / Elder's name</label>
-        <input type="text" id="elder-name" placeholder="نالو" />
+        <input type="text" id="elder-name" placeholder="نالو" maxlength="80"/>
       </div>
       <div class="elder-field">
         <label>City / Region</label>
-        <input type="text" id="elder-city" placeholder="شهر يا علائقو" />
+        <input type="text" id="elder-city" placeholder="شهر يا علائقو" maxlength="60"/>
       </div>
     </div>
     <div class="record-controls">
@@ -1410,7 +1270,7 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
   </div>
 </div>
 
-<!-- ══ SECTION: PROVERBS ══════════════════════ -->
+<!-- ══ PROVERBS ══ -->
 <div class="section" id="section-proverbs">
   <div class="hero">
     <div class="hero-diamonds"><div class="diamond sm"></div><div class="diamond"></div><div class="diamond sm"></div></div>
@@ -1443,65 +1303,49 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
   </div>
 </div>
 
-<!-- ══ SECTION: LEADERBOARD & BADGES ══════════ -->
+<!-- ══ LEADERBOARD & BADGES ══ -->
 <div class="section" id="section-leaders">
   <div class="hero">
     <div class="hero-diamonds"><div class="diamond sm"></div><div class="diamond"></div><div class="diamond sm"></div></div>
     <h1 class="hero-title">عزت ۽ انعام</h1>
     <p class="hero-sub">Badges & Leaderboard — honouring those who preserve Sindhi</p>
   </div>
-
-  <!-- Profile setup -->
   <div class="sec-label">منهنجو پروفائيل — My Profile</div>
   <div class="profile-setup">
-    <input type="text" id="lb-name-input" placeholder="Your name…" />
-    <input type="text" id="lb-city-input" placeholder="City / Region" style="max-width:160px"/>
+    <input type="text" id="lb-name-input" placeholder="Your name…" maxlength="80"/>
+    <input type="text" id="lb-city-input" placeholder="City / Region" style="max-width:160px" maxlength="60"/>
     <button class="setup-btn" onclick="loadMyProfile()">View My Profile →</button>
   </div>
-
-  <!-- My profile card (hidden until loaded) -->
-  <div id="my-profile-wrap" style="display:none">
-    <div class="my-profile-card" id="my-profile-card"></div>
-  </div>
-
-  <!-- Leaderboard -->
+  <div id="my-profile-wrap" style="display:none"><div class="my-profile-card" id="my-profile-card"></div></div>
   <div class="sec-label">مٿيان ماڻهو — Top Contributors</div>
   <div class="lb-controls">
     <button class="lb-ctrl active" id="ctrl-recordings" onclick="lbSort('recordings',this)">Most Recordings</button>
-    <button class="lb-ctrl" id="ctrl-words"      onclick="lbSort('words',this)">Unique Words</button>
-    <button class="lb-ctrl" id="ctrl-badges"     onclick="lbSort('badges',this)">Most Badges</button>
+    <button class="lb-ctrl" id="ctrl-words"  onclick="lbSort('words',this)">Unique Words</button>
+    <button class="lb-ctrl" id="ctrl-badges" onclick="lbSort('badges',this)">Most Badges</button>
   </div>
   <div class="leaderboard" id="leaderboard"></div>
-
-  <!-- Badge catalogue -->
   <div class="sec-label">سڀ بيج — All Badges</div>
   <div class="badge-grid" id="badge-grid"></div>
 </div>
 
-<!-- ══ SECTION: PROFILE ═══════════════════════ -->
+<!-- ══ PROFILE ══ -->
 <div class="section" id="section-profile">
-
-  <!-- Not logged in state -->
   <div id="profile-guest" style="display:none">
     <div class="prf-guest-hero">
       <div class="prf-guest-icon">👤</div>
       <h2 class="prf-guest-title">پنهنجو پروفائيل</h2>
-      <p class="prf-guest-sub">Track your streaks, earn heritage medals, and build your recording legacy — all in one place.</p>
+      <p class="prf-guest-sub">Track your streaks, earn heritage medals, and build your recording legacy.</p>
       <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px">
         <button class="hp-cta-primary" onclick="openAuthModal('register')">Create Account →</button>
         <button class="hp-cta-secondary" onclick="openAuthModal('login')">Log In</button>
       </div>
     </div>
   </div>
-
-  <!-- Logged-in profile -->
   <div id="profile-user" style="display:none">
-
-    <!-- ══ HEADER BAND ══ -->
     <div class="prf-header">
       <div class="prf-avatar-wrap">
         <div class="prf-avatar" id="ph-avatar">?</div>
-        <div class="prf-streak-badge" id="prf-streak-badge" title="Current streak">🔥<span id="prf-streak-num">0</span></div>
+        <div class="prf-streak-badge" id="prf-streak-badge">🔥<span id="prf-streak-num">0</span></div>
       </div>
       <div class="prf-header-info">
         <div class="prf-name" id="ph-name">—</div>
@@ -1517,82 +1361,43 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
         <button class="ph-edit-btn" onclick="doLogout()" style="border-color:var(--rose);color:var(--rose);margin-top:6px">↩ Log out</button>
       </div>
     </div>
-
-    <!-- Edit form -->
     <div class="edit-profile-form" id="edit-profile-form">
       <div class="sec-label">Edit Profile</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-        <div class="field"><label>Display Name</label><input id="ep-displayname" type="text"/></div>
-        <div class="field"><label>City / Region</label><input id="ep-city" type="text"/></div>
+        <div class="field"><label>Display Name</label><input id="ep-displayname" type="text" maxlength="80"/></div>
+        <div class="field"><label>City / Region</label><input id="ep-city" type="text" maxlength="60"/></div>
       </div>
-      <div class="field"><label>Bio</label><input id="ep-bio" type="text" placeholder="A short note about yourself…"/></div>
+      <div class="field"><label>Bio</label><input id="ep-bio" type="text" placeholder="A short note about yourself…" maxlength="300"/></div>
       <div class="auth-err" id="ep-err"></div>
       <div style="display:flex;gap:9px">
         <button class="act-btn primary" onclick="saveProfile()" style="flex:1">Save Changes</button>
         <button class="act-btn" onclick="toggleEditForm()">Cancel</button>
       </div>
     </div>
-
-    <!-- ══ STATS RING ROW ══ -->
     <div class="prf-stats-row">
       <div class="prf-stat-ring">
-        <svg viewBox="0 0 80 80" class="prf-ring-svg">
-          <circle cx="40" cy="40" r="32" class="prf-ring-bg"/>
-          <circle cx="40" cy="40" r="32" class="prf-ring-fill" id="ring-recordings" stroke-dasharray="0 201"/>
-        </svg>
-        <div class="prf-ring-label">
-          <span class="prf-ring-num" id="ps-recordings">0</span>
-          <span class="prf-ring-sub">recordings</span>
-        </div>
+        <svg viewBox="0 0 80 80" class="prf-ring-svg"><circle cx="40" cy="40" r="32" class="prf-ring-bg"/><circle cx="40" cy="40" r="32" class="prf-ring-fill" id="ring-recordings" stroke-dasharray="0 201"/></svg>
+        <div class="prf-ring-label"><span class="prf-ring-num" id="ps-recordings">0</span><span class="prf-ring-sub">recordings</span></div>
       </div>
       <div class="prf-stat-ring">
-        <svg viewBox="0 0 80 80" class="prf-ring-svg">
-          <circle cx="40" cy="40" r="32" class="prf-ring-bg"/>
-          <circle cx="40" cy="40" r="32" class="prf-ring-fill" id="ring-words" stroke-dasharray="0 201" style="stroke:var(--teal-light)"/>
-        </svg>
-        <div class="prf-ring-label">
-          <span class="prf-ring-num" id="ps-words">0</span>
-          <span class="prf-ring-sub">unique words</span>
-        </div>
+        <svg viewBox="0 0 80 80" class="prf-ring-svg"><circle cx="40" cy="40" r="32" class="prf-ring-bg"/><circle cx="40" cy="40" r="32" class="prf-ring-fill" id="ring-words" stroke-dasharray="0 201" style="stroke:var(--teal-light)"/></svg>
+        <div class="prf-ring-label"><span class="prf-ring-num" id="ps-words">0</span><span class="prf-ring-sub">unique words</span></div>
       </div>
       <div class="prf-stat-ring">
-        <svg viewBox="0 0 80 80" class="prf-ring-svg">
-          <circle cx="40" cy="40" r="32" class="prf-ring-bg"/>
-          <circle cx="40" cy="40" r="32" class="prf-ring-fill" id="ring-streak" stroke-dasharray="0 201" style="stroke:#ff8c00"/>
-        </svg>
-        <div class="prf-ring-label">
-          <span class="prf-ring-num" id="ps-streak">0</span>
-          <span class="prf-ring-sub">day streak</span>
-        </div>
+        <svg viewBox="0 0 80 80" class="prf-ring-svg"><circle cx="40" cy="40" r="32" class="prf-ring-bg"/><circle cx="40" cy="40" r="32" class="prf-ring-fill" id="ring-streak" stroke-dasharray="0 201" style="stroke:#ff8c00"/></svg>
+        <div class="prf-ring-label"><span class="prf-ring-num" id="ps-streak">0</span><span class="prf-ring-sub">day streak</span></div>
       </div>
       <div class="prf-stat-ring">
-        <svg viewBox="0 0 80 80" class="prf-ring-svg">
-          <circle cx="40" cy="40" r="32" class="prf-ring-bg"/>
-          <circle cx="40" cy="40" r="32" class="prf-ring-fill" id="ring-badges" stroke-dasharray="0 201" style="stroke:var(--gold)"/>
-        </svg>
-        <div class="prf-ring-label">
-          <span class="prf-ring-num" id="ps-badges">0</span>
-          <span class="prf-ring-sub">medals</span>
-        </div>
+        <svg viewBox="0 0 80 80" class="prf-ring-svg"><circle cx="40" cy="40" r="32" class="prf-ring-bg"/><circle cx="40" cy="40" r="32" class="prf-ring-fill" id="ring-badges" stroke-dasharray="0 201" style="stroke:var(--gold)"/></svg>
+        <div class="prf-ring-label"><span class="prf-ring-num" id="ps-badges">0</span><span class="prf-ring-sub">medals</span></div>
       </div>
     </div>
-
-    <!-- ══ STREAK CALENDAR ══ -->
     <div class="sec-label">🔥 Recording Streak</div>
     <div class="prf-streak-card">
       <div class="prf-streak-top">
-        <div class="prf-streak-info">
-          <span class="prf-streak-big" id="prf-streak-big">0</span>
-          <span class="prf-streak-unit">day streak</span>
-        </div>
-        <div class="prf-streak-info">
-          <span class="prf-streak-big" id="prf-best-streak">0</span>
-          <span class="prf-streak-unit">best streak</span>
-        </div>
-        <div class="prf-streak-info">
-          <span class="prf-streak-big" id="prf-total-days">0</span>
-          <span class="prf-streak-unit">active days</span>
-        </div>
+        <div class="prf-streak-info"><span class="prf-streak-big" id="prf-streak-big">0</span><span class="prf-streak-unit">day streak</span></div>
+        <div class="prf-streak-info"><span class="prf-streak-big" id="prf-best-streak">0</span><span class="prf-streak-unit">best streak</span></div>
+        <div class="prf-streak-info"><span class="prf-streak-big" id="prf-total-days">0</span><span class="prf-streak-unit">active days</span></div>
       </div>
       <div class="prf-calendar" id="prf-calendar"></div>
       <div class="prf-cal-legend">
@@ -1601,29 +1406,22 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
         <span class="prf-cal-dot today"></span><span>Today</span>
       </div>
     </div>
-
-    <!-- ══ MEDAL SHOWCASE ══ -->
     <div class="sec-label">🏅 Medal Showcase</div>
     <div class="prf-medal-shelf" id="prf-medal-shelf">
       <div style="font-family:'DM Mono',monospace;font-size:.78rem;color:var(--muted)">No medals yet — start recording to earn your first!</div>
     </div>
-    <!-- All badges (locked + earned) -->
     <details class="prf-all-badges-toggle">
-      <summary>View all medals & progress</summary>
+      <summary>View all medals &amp; progress</summary>
       <div class="badge-grid" id="profile-badge-grid" style="margin-top:16px"></div>
     </details>
-
-    <!-- ══ RECENT RECORDINGS ══ -->
     <div class="sec-label">🎙 Recent Recordings</div>
     <div id="profile-activity">
       <div style="font-family:'DM Mono',monospace;font-size:.78rem;color:var(--muted);padding:14px 0">
-        No recordings yet —
-        <button onclick="enterApp('record')" style="background:none;border:none;color:var(--gold);cursor:pointer;font-family:'DM Mono',monospace;font-size:.78rem">record your first word →</button>
+        No recordings yet — <button onclick="enterApp('record')" style="background:none;border:none;color:var(--gold);cursor:pointer;font-family:'DM Mono',monospace;font-size:.78rem">record your first word →</button>
       </div>
     </div>
-
-  </div><!-- /profile-user -->
-</div><!-- /section-profile -->
+  </div>
+</div>
 
 </div><!-- /container -->
 </div><!-- /app-shell -->
@@ -1634,7 +1432,6 @@ h1.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;color:var(--gold-
 // ══════════════════════════════════════════════════
 // CONFIG
 // ══════════════════════════════════════════════════
-// API_BASE is injected by Flask at /api-config, or falls back to same origin / localhost
 const API = window.__SINDHU_API_BASE__
   || (window.location.origin && window.location.origin !== 'null' && !window.location.origin.startsWith('file')
       ? window.location.origin
@@ -1693,25 +1490,135 @@ const LESSONS = [
     ]},
 ];
 
+// ── FULL HISTORY — century-by-century ──────────────
 const HISTORY = [
-  {year:'c. 3300–1300 BCE',era:'ancient',dot:'gold',
-   title:'موهن جو دڙو — Mohenjo-daro civilization',
-   detail:'سنڌ دنيا جي قديم ترين تهذيبن مان هڪ هئي. موهن جو دڙو ۽ هڙپا شهر انڊس ويلي سولائيزيشن جا مرڪز هئا. ان وقت سنڌ جي ماڻهن وٽ باٿ روم، نڪاسي آب جو نظام، ۽ پنهنجي رسم الخط هئي. / Sindh was home to one of the world\'s earliest civilizations. Mohenjo-daro featured advanced drainage, public baths, and a still-undeciphered script.'},
-  {year:'c. 711 CE',era:'islamic',dot:'',
-   title:'محمد بن قاسم — Arab conquest of Sindh',
-   detail:'محمد بن قاسم اموي خليفت طرفان سنڌ ۾ آيو ۽ راجا داهر کي شڪست ڏني. / Muhammad bin Qasim defeated Raja Dahir and introduced Islam to Sindh, blending Arab culture with native Sindhi traditions.'},
-  {year:'1351–1521 CE',era:'islamic',dot:'teal',
-   title:'سمه ۽ ارغون سلطنتون',
-   detail:'سمه سلطنت هڪ مقامي سنڌي خاندان هئو جنهن تقريباً ٻه سئو سال حڪومت ڪئي. اهو دور سنڌي ادب ۽ شاعري جو سونهري دور هو. / The Samma dynasty presided over a golden age of Sindhi literature and poetry.'},
-  {year:'1843 CE',era:'colonial',dot:'',
-   title:'انگريزن جو قبضو — Battle of Miani',
-   detail:'چارلس نيپيئر جي اڳواڻي ۾ برطانوي فوج ميياڻي ۾ سنڌي فوجن کي شڪست ڏني. سنڌ برطانوي راڄ جو حصو بڻجي وئي. / General Charles Napier defeated the Amirs. Sindh became part of British India.'},
-  {year:'1947 CE',era:'modern',dot:'',
-   title:'آزادي — Pakistan\'s independence',
-   detail:'پاڪستان جي آزادي سان سنڌ نئين ملڪ جو حصو بڻجي ويو. ورهاڱي دوران لکين هندو سنڌي هندستان لاءِ لڏپلاڻ ڪئي. / Partition transformed Sindh — millions of Hindu Sindhis migrated to India while Urdu-speaking refugees arrived.'},
-  {year:'اڄ — Today',era:'modern',dot:'',
-   title:'سنڌي ڊاياسپورا — A global community',
-   detail:'اڄ سنڌي ٻولي ڳالهائيندڙ ماڻهو پاڪستان، هندستان، UAE، UK، USA ۽ ٻين ملڪن ۾ رهن ٿا. / Today\'s Sindhi diaspora spans the globe. Ajrak, Sufi poetry, and the language itself are carried forward by communities worldwide.'},
+  // ── ANCIENT ──
+  {year:'3300–1300 BCE',era:'ancient',
+   title:'موهن جو دڙو — Indus Valley Civilization',
+   ruler:'Mohenjo-daro & Harappa',
+   detail:'سنڌ دنيا جي قديم ترين تهذيبن مان هڪ هئي. موهن جو دڙو شهري منصوبه بندي، دھاتي صنعت، ۽ سمنڊي واپار جو عالمي مرڪز هو.',
+   detailEn:"Sindh was home to one of Earth's earliest urban civilisations. Mohenjo-daro thrived as a global hub of urban planning, advanced metallurgy, and maritime trade — complete with indoor plumbing, standardised weights, and an undeciphered script."},
+  {year:'516 BCE',era:'ancient',
+   title:'فارسي راڄ — Achaemenid "Hindush" Satrapy',
+   ruler:'Darius the Great',
+   detail:'ڊريوس اعظم سنڌو وادي کي اڪيمينيڊ سلطنت ۾ "هندوش" صوبي جي نالي سان شامل ڪيو.',
+   detailEn:'Darius the Great annexed the Indus Valley into the Achaemenid Empire as the "Hindush" satrapy — one of its richest provinces, supplying gold dust and soldiers.'},
+  {year:'326 BCE',era:'ancient',
+   title:'سڪندر اعظم جو حملو',
+   ruler:'Alexander the Great',
+   detail:'سڪندر اعظم سنڌو درياهه جي ڪناري تي لهي مقامي بادشاهتن کي فتح ڪيو.',
+   detailEn:'Alexander the Great marched down the Indus River, subduing local kingdoms. He was seriously wounded near Multan during the Malli campaign and sailed down to the Arabian Sea.'},
+  {year:'322–185 BCE',era:'ancient',
+   title:'موريا سلطنت — Emperor Ashoka',
+   ruler:'Chandragupta & Ashoka Maurya',
+   detail:'موريا سلطنت دوران بادشاهه اشوڪ ٻڌ مذهب کي سنڌ جي غالب روحاني روايت بڻايو.',
+   detailEn:'Emperor Ashoka introduced Buddhism, which became the dominant spiritual tradition in Sindh for centuries. Rock edicts were erected across the region proclaiming non-violence and dharma.'},
+  {year:'185 BCE–489 CE',era:'ancient',
+   title:'ٽڪرائڻ جو دور — Greco-Bactrian to Sasanian',
+   ruler:'Greco-Bactrian → Indo-Scythian → Kushan → Sasanian',
+   detail:'سنڌ يوناني-بيڪٽرين، ہندو-سيٿين، ڪشاڻ ۽ ساسانياڻي فارسي حڪمرانن جي ماتحت رهي.',
+   detailEn:'Sindh cycled through Greco-Bactrian, Indo-Scythian (Saka), Kushan, and Sasanian Persian control — a cosmopolitan crossroads of Buddhist monasteries, Greek coinage, and Silk Road trade.'},
+  {year:'489–632 CE',era:'ancient',
+   title:'راءِ خاندان — Indigenous Buddhist Rule',
+   ruler:'Rai Dynasty (capital: Alor / modern Sukkur)',
+   detail:'راءِ خاندان سنڌ تي اَلور (جديد سکر) کان حڪومت ڪئي، هي هڪ طاقتور ۽ مقامي ٻڌ خاندان هو.',
+   detailEn:'A powerful indigenous Buddhist dynasty ruled Sindh from its capital at Alor (modern Sukkur), maintaining prosperity through irrigation and trade for nearly 150 years.'},
+
+  // ── MEDIEVAL ──
+  {year:'632–711 CE',era:'medieval',
+   title:'برهمڻ خاندان — Chach of Alor',
+   ruler:'Chach & Raja Dahir',
+   detail:'چاچ، هڪ برهمڻ وزير، تخت تي قبضو ڪيو ۽ هڪ هندو حڪمران طبقو قائم ڪيو.',
+   detailEn:'Chach of Alor, a Brahmin minister, usurped the throne, establishing a Hindu ruling class over a largely Buddhist and mixed population. His son Raja Dahir was the last Hindu ruler of Sindh.'},
+  {year:'711–712 CE',era:'medieval',
+   title:'محمد بن قاسم — Arab Conquest',
+   ruler:'Umayyad Caliphate / Muhammad bin Qasim',
+   detail:'امويه جنرل محمد بن قاسم راجا ڏاهر کي هارايو. سنڌ اسلامي خلافت جو صوبو بڻجي وئي.',
+   detailEn:'Umayyad General Muhammad bin Qasim, aged just 17, defeated Raja Dahir at the Battle of Rewar. Sindh became an Islamic Caliphal province — the easternmost reach of the Umayyad Empire. Local customs and temples were largely respected under the dhimmi system.'},
+  {year:'854–1011 CE',era:'medieval',
+   title:'حبارِي خاندان — Arab-Sindhi Kingdom',
+   ruler:'Habbari Dynasty (capital: Mansura)',
+   detail:'هڪ آزاد عرب-سنڌي بادشاهت منصورا کان حڪومت ڪئي ۽ واپار ۽ مقامي ٻولي جي ترقي جو سنهري دور آيو.',
+   detailEn:'An independent Arab-Sindhi kingdom ruled from Mansura, fostering a golden age of trade and local language development. This period saw the early flowering of Sindhi as a literary language distinct from Arabic.'},
+  {year:'1011–1026 CE',era:'medieval',
+   title:'غزنوي حملا — Mahmud of Ghazni',
+   ruler:'Mahmud of Ghazni',
+   detail:'محمود غزنوي سنڌ تي حملو ڪيو، منصوره کي تباهه ڪيو ۽ مقامي عرب حڪمرانيءَ کي ڪمزور ڪيو.',
+   detailEn:'Mahmud of Ghazni raided Sindh multiple times, destroying Mansura and weakening local Arab control. These raids accelerated the shift of power toward indigenous Sindhi tribal confederacies.'},
+  {year:'1051–1351 CE',era:'medieval',
+   title:'سومرا خاندان — Sindhi Renaissance',
+   ruler:'Soomra Dynasty',
+   detail:'مقامي سنڌي راجپوتن آزادي حاصل ڪئي، صوفي ثقافت قائم ڪئي ۽ سنڌي ٻولي کي رسمي شڪل ڏني.',
+   detailEn:'Indigenous Sindhi Rajputs regained independence under the Soomra dynasty. They established a flourishing Sufi culture — the roots of the beloved Sufi saints tradition — and formalised the Sindhi language in written literature.'},
+  {year:'1351–1524 CE',era:'medieval',
+   title:'سمه خاندان — ٺٽي جو سنهري دور',
+   ruler:'Samma Dynasty (capital: Thatta)',
+   detail:'ٺٽي مرڪز سان مقامي حڪمرانيءَ جو سنهري دور آيو. فن تعمير جو عروج مڪلي نيڪروپوليس جي اڏاوت سان ٿيو.',
+   detailEn:"A golden era of local rule centred at Thatta. Architecture peaked with the Makli Necropolis — one of the world's largest funerary sites, now a UNESCO World Heritage Site. Trade with Hormuz, East Africa, and Southeast Asia flourished."},
+  {year:'1524–1591 CE',era:'medieval',
+   title:'ارغون ۽ ترخان خاندان',
+   ruler:'Arghun & Tarkhan Dynasties (Mongol-Turkic)',
+   detail:'وسطي ايشيا جا منگول-ترڪي حڪمران ٺٽي کي فتح ڪيو، سنڌ اندروني جنگن جو شڪار ٿي وئي.',
+   detailEn:'Central Asian rulers of Mongol-Turkic origin conquered Thatta, subjecting Sindh to internal warfare and political instability, weakening the cultural institutions built by the Sammas.'},
+
+  // ── EARLY MODERN ──
+  {year:'1591–1701 CE',era:'earlymodern',
+   title:'مغل صوبو — Emperor Akbar',
+   ruler:'Mughal Empire (Akbar born in Umerkot, Sindh)',
+   detail:'اڪبر بادشاهه — جيڪو عمرڪوٽ، سنڌ ۾ پيدا ٿيو — ھن علائقي کي مغل سلطنت ۾ شامل ڪيو.',
+   detailEn:'Emperor Akbar (born in Umerkot, Sindh, while his father Humayun was in exile) annexed the region into the Mughal Empire. Thatta remained a significant cultural and commercial capital. Shah Jahan later built the Shahjahani Mosque in Thatta.'},
+  {year:'1701–1783 CE',era:'earlymodern',
+   title:'ڪلهوڙا خاندان — Canal Irrigation Era',
+   ruler:'Kalhora Dynasty',
+   detail:'مقامي سنڌي حڪمران گهٽندڙ مغلن کان خودمختياري حاصل ڪئي ۽ سنڌ جي نهري آبپاشي جي نظام کي وڌايو.',
+   detailEn:'Local Sindhi rulers gained autonomy from the declining Mughals, heavily expanding Sindh\'s canal irrigation systems. This period saw significant agricultural development and the emergence of Hyderabad as a major city.'},
+  {year:'1783 CE',era:'earlymodern',
+   title:'هلاڻي جي جنگ — Rise of the Talpurs',
+   ruler:'Talpur Mirs (Baloch tribe)',
+   detail:'بلوچ تالپور قبيلي هلاڻي ۾ ڪلهوڙن کي شڪست ڏني ۽ سنڌ کي آزاد رياستن ۾ ورهايو.',
+   detailEn:'The Baloch Talpur tribe defeated the Kalhoras at the Battle of Halani, dividing Sindh into independent princely states — Mirpur, Hyderabad, and Khairpur — under Talpur Mirs.'},
+  {year:'1843 CE',era:'earlymodern',
+   title:'برطانوي الحاق — Battle of Miani',
+   ruler:'British East India Company / Gen. Charles Napier',
+   detail:'جنرل چارلس نيپيئر ميياڻي جي جنگ ۾ تالپور اميرن کي شڪست ڏني. سنڌ بمبئي پريزيڊنسي ۾ شامل ڪئي وئي.',
+   detailEn:'General Charles Napier defeated the Talpur Mirs at the Battle of Miani. Sindh was merged into the Bombay Presidency. Napier reportedly sent a one-word dispatch — "Peccavi" ("I have sinned" / "I have Sindh") — though this is disputed.'},
+  {year:'1851 CE',era:'earlymodern',
+   title:'ٻولي جي معياربندي — Sindhi Script Standardised',
+   ruler:'British Administration',
+   detail:'انگريزن سنڌي ٻولي جو رسم الخط (عربي-نسخ) سرڪاري طور معياري بڻايو ۽ انتظاميه جي ٻولي قرار ڏنو.',
+   detailEn:'The British officially standardised the Sindhi language script (Arabic-Naskh), making it the language of administration. This was a pivotal moment — formalising Sindhi orthography that is still used today.'},
+  {year:'1936 CE',era:'earlymodern',
+   title:'بمبئي کان عليحدگي — Autonomous Province',
+   ruler:'British India',
+   detail:'ڏهاڪن جي سياسي جدوجهد کان پوءِ، برطانيه سنڌ کي هڪ خودمختيار ۽ خود-حڪومتي صوبي جو درجو ڏنو.',
+   detailEn:'Following decades of intense political struggle — led by figures like G.M. Syed — the British granted Sindh status as an autonomous, self-governing province, separate from Bombay Presidency.'},
+
+  // ── MODERN ──
+  {year:'1947 CE',era:'modern',
+   title:'آزادي ۽ ورهاڱو — Independence',
+   ruler:'Government of Pakistan',
+   detail:'پاڪستان جي آزادي سان سنڌ نئين ملڪ جو حصو بڻجي ويو. لکين هندو سنڌي هندستان ڏانهن لڏپلاڻ ڪيا، لکين اردو ڳالهائيندڙ مهاجر آيا.',
+   detailEn:"Pakistan's independence transformed Sindh permanently. Millions of Hindu Sindhis migrated to India, while millions of Urdu-speaking Muhajir refugees arrived from India. Sindh's demographic composition changed more dramatically than any other province."},
+  {year:'1955–1970 CE',era:'modern',
+   title:'ون-يونٽ اسڪيم — Provincial Abolition',
+   ruler:'Government of Pakistan (Ayub Khan era)',
+   detail:'صوبائي حدن کي ختم ڪري "مغربي پاڪستان" جو هڪ صوبو ٺاهيو ويو، جيڪو سنڌ ۾ وڏي احتجاج جو سبب بڻيو.',
+   detailEn:'Provincial boundaries were dissolved into a single "West Pakistan" province under the One-Unit scheme, triggering massive political protests in Sindh. The scheme was widely seen as erasing Sindhi identity in favour of Punjabi dominance.'},
+  {year:'1970 CE',era:'modern',
+   title:'بحالي — Sindh Restored',
+   ruler:'Government of Pakistan (Yahya Khan)',
+   detail:'ون-يونٽ اسڪيم ناڪام ٿي وئي. سنڌ کي ٻيهر صوبي جو درجو ملي ويو، ڪراچي ان جي گاديءَ جو هنڌ بڻيو.',
+   detailEn:'The One-Unit scheme collapsed under political pressure. Sindh was restored as a province with Karachi as its capital, paving the way for the general elections of 1970 in which the Pakistan Peoples Party swept Sindh.'},
+  {year:'1973 CE',era:'modern',
+   title:'آئيني ادغام — New Constitution',
+   ruler:'Prime Minister Zulfikar Ali Bhutto (born Larkana, Sindh)',
+   detail:'سنڌ، وزيراعظم ذوالفقار علي ڀٽي — جيڪو لاڙڪاڻي جو هو — جي قيادت ۾ پاڪستان جي نئين وفاقي ڍانچي سان ٺهيو.',
+   detailEn:"Sindh adapted to the new federal structure of Pakistan under Prime Minister Zulfikar Ali Bhutto, a native of Larkana, Sindh. The 1973 Constitution remains Pakistan's foundational document to this day."},
+  {year:'اڄ — Today',era:'modern',
+   title:'سنڌي ڊاياسپورا — A Global Community',
+   ruler:'Worldwide Sindhi diaspora',
+   detail:'اڄ سنڌي ٻولي ڳالهائيندڙ ماڻهو پاڪستان، هندستان، UAE، UK، USA ۽ ٻين ملڪن ۾ رهن ٿا. اجرڪ، صوفي شاعري، ۽ ٻولي آڳيان هلي رهي آهي.',
+   detailEn:"Today's Sindhi diaspora spans Pakistan, India, UAE, UK, Canada, USA, and beyond. Ajrak, Sufi poetry, Shah Abdul Latif Bhittai's verses, and the language itself are carried forward by communities worldwide — and platforms like Sindhu exist to ensure they are never lost."},
 ];
 
 const WORDS_TO_RECORD = [
@@ -1742,7 +1649,6 @@ const PROVERBS = [
   {sd:'ڌرتي ماءُ، آسمان پيءُ.',en:'Earth is the mother, sky is the father.',ctx:'قدرت سان سنڌين جو تعلق — a deep bond with the natural world.',cat:'nature'},
 ];
 
-// ── Badge definitions ──────────────────────────
 const BADGES = [
   {id:'first_voice',   icon:'🎙', name:'پهريون آواز', nameEn:'First Voice',   tier:'bronze',   req:'Record 1 word',              check:s=>s.recordings>=1},
   {id:'five_words',    icon:'🖐',  name:'پنج لفظ',    nameEn:'Five Words',    tier:'bronze',   req:'Record 5 words',             check:s=>s.recordings>=5},
@@ -1752,7 +1658,7 @@ const BADGES = [
   {id:'keeper',        icon:'📦', name:'محافظ',       nameEn:'Keeper',        tier:'silver',   req:'Record 25 words',            check:s=>s.recordings>=25},
   {id:'polyglot',      icon:'🌐', name:'لفظن جو مالڪ',nameEn:'Word Master',   tier:'silver',   req:'10 unique words',            check:s=>s.uniqueWords>=10},
   {id:'archivist',     icon:'📜', name:'آرڪائيوسٽ',  nameEn:'Archivist',     tier:'silver',   req:'Record 50 words',            check:s=>s.recordings>=50},
-  {id:'family_archive',icon:'👨‍👩‍👧‍👦',name:'ڪٽنب آرڪائيو',nameEn:'Family Archive',tier:'silver',   req:'3 different elders',         check:s=>s.uniqueElders>=3},
+  {id:'family_archive',icon:'👨‍👩‍👧‍👦',name:'ڪٽنب آرڪائيو',nameEn:'Family Archive',tier:'silver', req:'3 different elders',         check:s=>s.uniqueElders>=3},
   {id:'week_streak',   icon:'🔥', name:'هفتو',        nameEn:'Week Streak',   tier:'silver',   req:'7-day recording streak',     check:s=>s.streak>=7},
   {id:'ambassador',    icon:'🌟', name:'سفير',        nameEn:'Ambassador',    tier:'silver',   req:'Share 10 cards',             check:s=>s.shares>=10},
   {id:'century',       icon:'💯', name:'سئو لفظ',    nameEn:'Century',       tier:'gold',     req:'Record 100 words',           check:s=>s.recordings>=100},
@@ -1765,15 +1671,14 @@ const BADGES = [
 
 const TIER_ORDER = {bronze:0,silver:1,gold:2,platinum:3,diamond:4};
 
-// ── Mock leaderboard (replaced by API data in production) ──
 const MOCK_USERS = [
-  {name:'Fatima Soomro',  city:'Hyderabad', recordings:142,uniqueWords:20,uniqueElders:7, streak:24,shares:18,hasElderName:true, communityNominated:false},
-  {name:'Ahmed Brohi',    city:'Karachi',   recordings:98, uniqueWords:20,uniqueElders:5, streak:31,shares:12,hasElderName:true, communityNominated:false},
-  {name:'Zainab Memon',   city:'Larkana',   recordings:76, uniqueWords:18,uniqueElders:4, streak:14,shares:9, hasElderName:true, communityNominated:false},
-  {name:'Rahim Chandio',  city:'Sukkur',    recordings:55, uniqueWords:16,uniqueElders:3, streak:8, shares:5, hasElderName:true, communityNominated:false},
-  {name:'Nasreen Bhutto', city:'Dubai',     recordings:43, uniqueWords:14,uniqueElders:2, streak:5, shares:7, hasElderName:true, communityNominated:false},
-  {name:'Imran Talpur',   city:'London',    recordings:31, uniqueWords:13,uniqueElders:2, streak:3, shares:4, hasElderName:true, communityNominated:false},
-  {name:'Sara Khuhro',    city:'Nawabshah', recordings:18, uniqueWords:10,uniqueElders:1, streak:2, shares:2, hasElderName:true, communityNominated:false},
+  {name:'Fatima Soomro',  city:'Hyderabad', recordings:142,uniqueWords:20,uniqueElders:7, streak:24,shares:18,hasElderName:true,communityNominated:false},
+  {name:'Ahmed Brohi',    city:'Karachi',   recordings:98, uniqueWords:20,uniqueElders:5, streak:31,shares:12,hasElderName:true,communityNominated:false},
+  {name:'Zainab Memon',   city:'Larkana',   recordings:76, uniqueWords:18,uniqueElders:4, streak:14,shares:9, hasElderName:true,communityNominated:false},
+  {name:'Rahim Chandio',  city:'Sukkur',    recordings:55, uniqueWords:16,uniqueElders:3, streak:8, shares:5, hasElderName:true,communityNominated:false},
+  {name:'Nasreen Bhutto', city:'Dubai',     recordings:43, uniqueWords:14,uniqueElders:2, streak:5, shares:7, hasElderName:true,communityNominated:false},
+  {name:'Imran Talpur',   city:'London',    recordings:31, uniqueWords:13,uniqueElders:2, streak:3, shares:4, hasElderName:true,communityNominated:false},
+  {name:'Sara Khuhro',    city:'Nawabshah', recordings:18, uniqueWords:10,uniqueElders:1, streak:2, shares:2, hasElderName:true,communityNominated:false},
   {name:'Danish Leghari', city:'Toronto',   recordings:9,  uniqueWords:7, uniqueElders:1, streak:1, shares:1, hasElderName:false,communityNominated:false},
 ];
 
@@ -1781,30 +1686,14 @@ const MOCK_USERS = [
 // GLOBAL STATE
 // ══════════════════════════════════════════════════
 const S = {
-  // learn
   completedLessons: new Set(),
   currentLesson: null,
-  quizData: [],
-  quizIndex: 0,
-  quizAnswered: false,
-  // record
-  recWordIndex: 0,
-  mediaRecorder: null,
-  audioChunks: [],
-  audioBlob: null,
-  audioUrl: null,
-  recInterval: null,
-  recSeconds: 0,
-  isRecording: false,
-  animFrame: null,
-  // proverbs
-  currentCat: 'all',
-  filteredProvs: [],
-  provIndex: 0,
-  // leaderboard
-  lbSort: 'recordings',
-  lbUsers: [...MOCK_USERS],
-  myStats: null,
+  quizData: [], quizIndex: 0, quizAnswered: false,
+  mediaRecorder: null, audioChunks: [], audioBlob: null, audioUrl: null,
+  recInterval: null, recSeconds: 0, isRecording: false, animFrame: null,
+  currentCat: 'all', filteredProvs: [], provIndex: 0,
+  lbSort: 'recordings', lbUsers: [...MOCK_USERS], myStats: null,
+  currentEraFilter: 'all',
 };
 
 // ══════════════════════════════════════════════════
@@ -1840,11 +1729,9 @@ function buildLessonsGrid() {
 function openLesson(l) {
   S.currentLesson = l;
   S.quizData = buildQuiz(l.phrases);
-  S.quizIndex = 0;
-  S.quizAnswered = false;
+  S.quizIndex = 0; S.quizAnswered = false;
   document.getElementById('lessons-grid-view').style.display = 'none';
   document.getElementById('lesson-view').classList.add('open');
-
   document.getElementById('lesson-content').innerHTML = `
     <div style="margin-bottom:18px">
       <div style="font-size:1.4rem;color:var(--gold-light);margin-bottom:3px">${l.emoji} ${l.title}</div>
@@ -1854,8 +1741,8 @@ function openLesson(l) {
     <div class="phrase-list">
       ${l.phrases.map((p,i)=>`
         <div class="phrase-row">
-          <span class="phrase-sd">${p.sd}</span>
-          <span class="phrase-en">${p.en}</span>
+          <span class="phrase-sd">${escHtml(p.sd)}</span>
+          <span class="phrase-en">${escHtml(p.en)}</span>
           <button class="phrase-play" data-i="${i}">🔊</button>
         </div>`).join('')}
     </div>
@@ -1863,7 +1750,6 @@ function openLesson(l) {
       <div style="font-size:1.15rem;color:var(--gold);margin-bottom:14px;text-align:right">✏ ڪوئز — Quiz yourself</div>
       <div id="quiz-wrap"></div>
     </div>`;
-
   document.querySelectorAll('.phrase-play').forEach(btn => {
     btn.addEventListener('click', () => speak(l.phrases[+btn.dataset.i].sd));
   });
@@ -1872,8 +1758,8 @@ function openLesson(l) {
 
 function buildQuiz(phrases) {
   return phrases.map(p => {
-    const wrong = phrases.filter(x => x !== p).sort(() => Math.random() - .5).slice(0, 3);
-    return { question: p.en, answer: p.sd, options: [p, ...wrong].sort(() => Math.random() - .5) };
+    const wrong = phrases.filter(x => x !== p).sort(() => Math.random()-.5).slice(0,3);
+    return { question: p.en, answer: p.sd, options: [p,...wrong].sort(()=>Math.random()-.5) };
   });
 }
 
@@ -1891,12 +1777,12 @@ function showQuestion() {
     return;
   }
   const q = S.quizData[S.quizIndex];
-  document.getElementById('quiz-progress').style.width = Math.round(S.quizIndex / S.quizData.length * 100) + '%';
+  document.getElementById('quiz-progress').style.width = Math.round(S.quizIndex/S.quizData.length*100)+'%';
   S.quizAnswered = false;
   wrap.innerHTML = `
-    <div class="quiz-q">"${q.question}" — سنڌيءَ ۾ ڇا چوندا؟</div>
+    <div class="quiz-q">"${escHtml(q.question)}" — سنڌيءَ ۾ ڇا چوندا؟</div>
     <div class="quiz-options">
-      ${q.options.map(o => `<button class="quiz-opt" data-sd="${encodeURIComponent(o.sd)}">${o.sd}</button>`).join('')}
+      ${q.options.map(o=>`<button class="quiz-opt" data-sd="${encodeURIComponent(o.sd)}">${escHtml(o.sd)}</button>`).join('')}
     </div>
     <div class="quiz-feedback" id="qfeedback"></div>
     <button class="quiz-next" id="qnext" style="display:none" onclick="nextQuestion()">اڳيون سوال →</button>`;
@@ -1913,66 +1799,97 @@ function answerQuiz(btn, chosen, correct) {
     if (decodeURIComponent(b.dataset.sd) === correct) b.classList.add('correct');
   });
   const fb = document.getElementById('qfeedback');
-  if (chosen === correct) {
-    btn.classList.add('correct');
-    fb.textContent = '✓ صحيح! Correct!';
-    fb.style.color = 'var(--teal-light)';
-  } else {
-    btn.classList.add('wrong');
-    fb.textContent = '✗ غلط — try again next time';
-    fb.style.color = 'var(--rose)';
-  }
-  document.getElementById('qnext').style.display = 'block';
+  if (chosen === correct) { btn.classList.add('correct'); fb.textContent='✓ صحيح! Correct!'; fb.style.color='var(--teal-light)'; }
+  else { btn.classList.add('wrong'); fb.textContent='✗ غلط — try again next time'; fb.style.color='var(--rose)'; }
+  document.getElementById('qnext').style.display='block';
 }
-
 function nextQuestion() { S.quizIndex++; showQuestion(); }
-
 function backToLessons() {
-  document.getElementById('lessons-grid-view').style.display = 'block';
+  document.getElementById('lessons-grid-view').style.display='block';
   document.getElementById('lesson-view').classList.remove('open');
   buildLessonsGrid();
 }
-
 function speak(text) {
   if (!('speechSynthesis' in window)) { showToast('Speech not supported'); return; }
   window.speechSynthesis.cancel();
   const utt = new SpeechSynthesisUtterance(text);
   const voices = window.speechSynthesis.getVoices();
-  const v = voices.find(v => v.lang === 'sd-PK') || voices.find(v => v.lang.startsWith('ur')) || null;
+  const v = voices.find(v=>v.lang==='sd-PK')||voices.find(v=>v.lang.startsWith('ur'))||null;
   if (v) utt.voice = v;
-  utt.lang = 'sd-PK'; utt.rate = 0.8;
+  utt.lang='sd-PK'; utt.rate=0.8;
   window.speechSynthesis.speak(utt);
 }
 
 // ══════════════════════════════════════════════════
-// HISTORY
+// HISTORY — with era filter
 // ══════════════════════════════════════════════════
 function buildTimeline() {
   const tl = document.getElementById('timeline');
   tl.innerHTML = '';
   HISTORY.forEach((h, i) => {
     const div = document.createElement('div');
-    div.className = 'tl-item';
-    div.style.animationDelay = (i * .07) + 's';
-    const dotClass = h.dot === 'gold' ? 'gold' : h.dot === 'teal' ? 'teal' : '';
+    div.className = `tl-item era-${h.era}`;
+    div.dataset.era = h.era;
+    div.style.animationDelay = (i*.05)+'s';
+
+    const eraLabel = {ancient:'Ancient',medieval:'Medieval',earlymodern:'Early Modern',modern:'Modern'}[h.era]||h.era;
+
     div.innerHTML = `
-      <div class="tl-dot ${dotClass}"></div>
+      <div class="tl-dot ${h.era}"></div>
       <div class="tl-card">
-        <div class="tl-era era-${h.era}">${h.era.toUpperCase()} · ${h.year}</div>
-        <div class="tl-title">${h.title}</div>
+        <div class="tl-era-row">
+          <span class="tl-era">${escHtml(h.year)}</span>
+          <span class="tl-era-tag">${eraLabel}</span>
+        </div>
+        ${h.ruler ? `<div class="tl-ruling">${escHtml(h.ruler)}</div>` : ''}
+        <div class="tl-title">${escHtml(h.title)}</div>
         <div class="tl-hint">tap to expand ▾</div>
-        <div class="tl-detail">${h.detail}</div>
+        <div class="tl-detail">
+          <div>${escHtml(h.detail)}</div>
+          ${h.detailEn ? `<div class="detail-en">${escHtml(h.detailEn)}</div>` : ''}
+        </div>
       </div>`;
-    div.querySelector('.tl-card').addEventListener('click', function () { this.classList.toggle('expanded'); });
+    div.querySelector('.tl-card').addEventListener('click', function(){ this.classList.toggle('expanded'); });
     tl.appendChild(div);
   });
+  updateTimelineCount();
+}
+
+function filterEra(era, btn) {
+  S.currentEraFilter = era;
+  document.querySelectorAll('.era-filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.tl-item').forEach(item => {
+    const show = era === 'all' || item.dataset.era === era;
+    item.classList.toggle('hidden', !show);
+  });
+  updateTimelineCount();
+}
+
+function updateTimelineCount() {
+  const visible = document.querySelectorAll('.tl-item:not(.hidden)').length;
+  const total   = HISTORY.length;
+  const el = document.getElementById('tl-count');
+  if (el) el.textContent = S.currentEraFilter === 'all'
+    ? `Showing all ${total} events`
+    : `Showing ${visible} of ${total} events`;
+}
+
+// ══════════════════════════════════════════════════
+// XSS GUARD — use textContent everywhere user data could appear
+// ══════════════════════════════════════════════════
+function escHtml(str) {
+  return String(str||'')
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
 }
 
 // ══════════════════════════════════════════════════
 // RECORD
 // ══════════════════════════════════════════════════
-
-// Build quick-pick chips from the curated word list
 function buildQuickChips() {
   const wrap = document.getElementById('quick-chips');
   if (!wrap) return;
@@ -1986,307 +1903,251 @@ function buildQuickChips() {
     wrap.appendChild(chip);
   });
 }
-
 function selectChip(chip, w) {
   document.querySelectorAll('.quick-chip').forEach(c => c.classList.remove('selected'));
   chip.classList.add('selected');
   document.getElementById('rec-word-input').value = w.sd;
   document.getElementById('rec-meaning-input').value = w.en;
 }
-
-function onWordInput() {
-  // Clear chip selection when user types freely
-  document.querySelectorAll('.quick-chip').forEach(c => c.classList.remove('selected'));
-}
-
+function onWordInput() { document.querySelectorAll('.quick-chip').forEach(c => c.classList.remove('selected')); }
 function getWordInputs() {
   return {
-    sd: document.getElementById('rec-word-input').value.trim(),
-    en: document.getElementById('rec-meaning-input').value.trim(),
+    sd: document.getElementById('rec-word-input').value.trim().slice(0,200),
+    en: document.getElementById('rec-meaning-input').value.trim().slice(0,200),
   };
 }
 
-function resetRecState() {
-  S.isRecording = false; S.audioBlob = null; S.audioUrl = null;
-  const btn = document.getElementById('rec-btn');
-  btn.className = 'rec-btn idle'; btn.textContent = '🎙';
-  document.getElementById('rec-status').textContent = 'tap to record';
-  document.getElementById('rec-timer').textContent = '';
-  ['play-btn','save-btn','card-btn'].forEach(id => document.getElementById(id).disabled = true);
-  document.getElementById('share-card-area').style.display = 'none';
-  document.getElementById('upload-progress').style.display = 'none';
-  const wf = document.getElementById('waveform');
-  wf.innerHTML = '<div style="color:var(--muted);font-family:\'DM Mono\',monospace;font-size:.78rem">waiting for recording…</div>';
-}
-
 async function toggleRecord() {
-  if (!getWordInputs().sd) {
-    showToast('پهريان لفظ لکو — type a word first');
-    document.getElementById('rec-word-input').focus();
-    return;
-  }
+  if (!Auth.user) { openAuthModal('register'); showToast('اڪائونٽ ٺاهيو — Create an account to record'); return; }
+  if (!getWordInputs().sd) { showToast('پهريان لفظ لکو — type a word first'); document.getElementById('rec-word-input').focus(); return; }
   S.isRecording ? stopRecording() : await startRecording();
 }
 
 async function startRecording() {
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
     S.audioChunks = [];
     const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
                : MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/ogg';
-    S.mediaRecorder = new MediaRecorder(stream, { mimeType: mime });
-    S.mediaRecorder.ondataavailable = e => { if (e.data.size > 0) S.audioChunks.push(e.data); };
+    S.mediaRecorder = new MediaRecorder(stream, {mimeType:mime});
+    S.mediaRecorder.ondataavailable = e => { if (e.data.size>0) S.audioChunks.push(e.data); };
     S.mediaRecorder.onstop = () => {
-      S.audioBlob = new Blob(S.audioChunks, { type: mime });
-      S.audioUrl = URL.createObjectURL(S.audioBlob);
-      ['play-btn','save-btn','card-btn'].forEach(id => document.getElementById(id).disabled = false);
+      S.audioBlob = new Blob(S.audioChunks, {type:mime});
+      S.audioUrl  = URL.createObjectURL(S.audioBlob);
+      ['play-btn','save-btn','card-btn'].forEach(id=>document.getElementById(id).disabled=false);
       showToast('رڪارڊنگ محفوظ ٿي وئي ✓');
     };
     S.mediaRecorder.start(100);
     S.isRecording = true;
     const btn = document.getElementById('rec-btn');
-    btn.className = 'rec-btn recording'; btn.textContent = '⏹';
-    document.getElementById('rec-status').textContent = 'recording… tap to stop';
-    S.recSeconds = 0;
-    S.recInterval = setInterval(() => {
+    btn.className='rec-btn recording'; btn.textContent='⏹';
+    document.getElementById('rec-status').textContent='recording… tap to stop';
+    S.recSeconds=0;
+    S.recInterval = setInterval(()=>{
       S.recSeconds++;
-      const m = String(Math.floor(S.recSeconds / 60)).padStart(2,'0');
-      const s = String(S.recSeconds % 60).padStart(2,'0');
-      document.getElementById('rec-timer').textContent = m + ':' + s;
-    }, 1000);
+      const m=String(Math.floor(S.recSeconds/60)).padStart(2,'0');
+      const s=String(S.recSeconds%60).padStart(2,'0');
+      document.getElementById('rec-timer').textContent=m+':'+s;
+    },1000);
     setupWaveform(stream);
-  } catch (e) {
-    showToast('مائيڪروفون اجازت ڏيو / Allow microphone access');
-  }
+  } catch(e) { showToast('مائيڪروفون اجازت ڏيو / Allow microphone access'); }
 }
 
 function stopRecording() {
-  if (S.mediaRecorder && S.mediaRecorder.state !== 'inactive') {
+  if (S.mediaRecorder && S.mediaRecorder.state!=='inactive') {
     S.mediaRecorder.stop();
-    S.mediaRecorder.stream.getTracks().forEach(t => t.stop());
+    S.mediaRecorder.stream.getTracks().forEach(t=>t.stop());
   }
-  S.isRecording = false;
+  S.isRecording=false;
   clearInterval(S.recInterval);
   cancelAnimationFrame(S.animFrame);
-  const btn = document.getElementById('rec-btn');
-  btn.className = 'rec-btn done'; btn.textContent = '✓';
-  document.getElementById('rec-status').textContent = 'recording saved — ready to upload';
+  const btn=document.getElementById('rec-btn');
+  btn.className='rec-btn done'; btn.textContent='✓';
+  document.getElementById('rec-status').textContent='recording saved — ready to upload';
 }
 
 function setupWaveform(stream) {
   let ctx;
-  try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { return; }
-  const analyser = ctx.createAnalyser(); analyser.fftSize = 64;
+  try { ctx=new (window.AudioContext||window.webkitAudioContext)(); } catch(e){ return; }
+  const analyser=ctx.createAnalyser(); analyser.fftSize=64;
   ctx.createMediaStreamSource(stream).connect(analyser);
-  const wf = document.getElementById('waveform');
-  wf.innerHTML = '';
-  for (let i = 0; i < 20; i++) {
-    const b = document.createElement('div');
-    b.className = 'wave-bar'; b.style.height = '4px'; wf.appendChild(b);
-  }
-  const draw = () => {
-    S.animFrame = requestAnimationFrame(draw);
-    const data = new Uint8Array(analyser.frequencyBinCount);
+  const wf=document.getElementById('waveform');
+  wf.innerHTML='';
+  for(let i=0;i<20;i++){const b=document.createElement('div');b.className='wave-bar';b.style.height='4px';wf.appendChild(b);}
+  const draw=()=>{
+    S.animFrame=requestAnimationFrame(draw);
+    const data=new Uint8Array(analyser.frequencyBinCount);
     analyser.getByteFrequencyData(data);
-    wf.querySelectorAll('.wave-bar').forEach((b, i) => {
-      b.style.height = Math.max(4, ((data[i]||0) / 255) * 50) + 'px';
-    });
+    wf.querySelectorAll('.wave-bar').forEach((b,i)=>{b.style.height=Math.max(4,((data[i]||0)/255)*50)+'px';});
   };
   draw();
 }
 
-function playRecording() {
-  if (!S.audioUrl) return;
-  new Audio(S.audioUrl).play().catch(() => showToast('Could not play audio'));
-}
+function playRecording() { if (S.audioUrl) new Audio(S.audioUrl).play().catch(()=>showToast('Could not play')); }
 
 async function saveRecording() {
   if (!S.audioBlob) return;
+  if (!Auth.user) { openAuthModal('register'); return; }
   const w = getWordInputs();
   if (!w.sd) { showToast('لفظ لکو — word is required'); return; }
-  const name = document.getElementById('elder-name').value.trim() || 'anonymous';
-  const city = document.getElementById('elder-city').value.trim();
   const fd = new FormData();
   fd.append('audio', S.audioBlob, 'recording.webm');
   fd.append('word_sd', w.sd); fd.append('word_en', w.en);
-  fd.append('elder_name', name); fd.append('elder_city', city);
-  const prog = document.getElementById('upload-progress');
-  const fill = document.getElementById('upload-fill');
-  const lbl  = document.getElementById('upload-label');
-  prog.style.display = 'block'; fill.style.width = '30%'; lbl.textContent = 'Uploading…';
+  const prog=document.getElementById('upload-progress');
+  const fill=document.getElementById('upload-fill');
+  const lbl =document.getElementById('upload-label');
+  prog.style.display='block'; fill.style.width='30%'; lbl.textContent='Uploading…';
   try {
-    fill.style.width = '65%';
-    const res = await fetch(`${API}/api/recordings`, { method:'POST', body:fd });
-    fill.style.width = '100%';
+    fill.style.width='65%';
+    const res = await fetch(`${API}/api/recordings`, {
+      method:'POST', body:fd,
+      headers: Auth.headers(),
+    });
+    fill.style.width='100%';
     if (res.ok) {
-      const data = await res.json();
-      lbl.textContent = 'Saved! ID: ' + data.id;
+      const data=await res.json();
+      lbl.textContent='Saved! ID: '+data.id;
       showToast('ڪلاؤڊ تي محفوظ ٿي ويو ✓');
       fetchLeaderboard();
+    } else if (res.status===401) {
+      lbl.textContent='Please log in to save recordings';
+      showToast('Please log in first');
+      openAuthModal('login');
     } else {
-      const err = await res.json().catch(()=>({error:'Upload failed'}));
-      lbl.textContent = 'Error: ' + err.error;
+      const err=await res.json().catch(()=>({error:'Upload failed'}));
+      lbl.textContent='Error: '+err.error;
       showToast('Upload failed');
     }
-  } catch (e) {
-    fill.style.background = 'var(--rose)';
-    lbl.textContent = 'Server not reachable';
+  } catch(e) {
+    fill.style.background='var(--rose)';
+    lbl.textContent='Server not reachable';
     showToast('Server not reachable — is Flask running?');
   }
 }
 
 function generateShareCard() {
-  const w = getWordInputs();
-  const name = document.getElementById('elder-name').value.trim() || 'هڪ بزرگ';
-  const city = document.getElementById('elder-city').value.trim();
-  document.getElementById('sc-word').textContent = w.sd || '—';
-  document.getElementById('sc-elder').textContent =
-    (w.en ? `"${w.en}" — ` : '') + `recorded by ${name}${city ? ' from ' + city : ''}`;
-  const area = document.getElementById('share-card-area');
-  area.style.display = 'block';
-  area.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  const w=getWordInputs();
+  const name=(Auth.user ? (Auth.user.display_name||Auth.user.username) : document.getElementById('elder-name').value.trim()) || 'هڪ بزرگ';
+  const city=document.getElementById('elder-city').value.trim();
+  // Use textContent to avoid XSS
+  document.getElementById('sc-word').textContent = w.sd||'—';
+  document.getElementById('sc-elder').textContent = (w.en?`"${w.en}" — `:'')+`recorded by ${name}${city?' from '+city:''}`;
+  const area=document.getElementById('share-card-area');
+  area.style.display='block';
+  area.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 // ══════════════════════════════════════════════════
 // PROVERBS
 // ══════════════════════════════════════════════════
-const PROV_CATS = ['all','wisdom','life','nature','community'];
-
+const PROV_CATS=['all','wisdom','life','nature','community'];
 function buildProvCats() {
-  const wrap = document.getElementById('prov-cats');
-  wrap.innerHTML = '';
-  PROV_CATS.forEach(c => {
-    const btn = document.createElement('button');
-    btn.className = 'cat-btn' + (c === S.currentCat ? ' active' : '');
-    btn.textContent = c;
-    btn.addEventListener('click', () => { S.currentCat = c; S.provIndex = 0; buildProvCats(); filterProvs(); showProverb(); });
+  const wrap=document.getElementById('prov-cats');
+  wrap.innerHTML='';
+  PROV_CATS.forEach(c=>{
+    const btn=document.createElement('button');
+    btn.className='cat-btn'+(c===S.currentCat?' active':'');
+    btn.textContent=c;
+    btn.addEventListener('click',()=>{S.currentCat=c;S.provIndex=0;buildProvCats();filterProvs();showProverb();});
     wrap.appendChild(btn);
   });
 }
-
 function filterProvs() {
-  S.filteredProvs = S.currentCat === 'all' ? [...PROVERBS] : PROVERBS.filter(p => p.cat === S.currentCat);
-  S.filteredProvs.sort(() => Math.random() - .5);
+  S.filteredProvs=S.currentCat==='all'?[...PROVERBS]:PROVERBS.filter(p=>p.cat===S.currentCat);
+  S.filteredProvs.sort(()=>Math.random()-.5);
 }
-
 function showProverb() {
-  if (!S.filteredProvs.length) { document.getElementById('prov-sd').textContent = 'No proverbs here.'; return; }
-  const p = S.filteredProvs[S.provIndex % S.filteredProvs.length];
-  document.getElementById('prov-sd').textContent = p.sd;
-  document.getElementById('prov-en').textContent = p.en;
-  document.getElementById('prov-ctx').textContent = p.ctx;
-  document.getElementById('prov-share-area').style.display = 'none';
+  if(!S.filteredProvs.length){ document.getElementById('prov-sd').textContent='No proverbs here.'; return; }
+  const p=S.filteredProvs[S.provIndex%S.filteredProvs.length];
+  document.getElementById('prov-sd').textContent=p.sd;
+  document.getElementById('prov-en').textContent=p.en;
+  document.getElementById('prov-ctx').textContent=p.ctx;
+  document.getElementById('prov-share-area').style.display='none';
 }
-
-function nextProverb() { S.provIndex = (S.provIndex + 1) % S.filteredProvs.length; showProverb(); }
-
-function copyProverb() {
-  const p = S.filteredProvs[S.provIndex % S.filteredProvs.length];
-  navigator.clipboard.writeText(p.sd + '\n' + p.en).then(() => showToast('ڪاپي ٿي وئي ✓')).catch(() => showToast('Copy manually'));
+function nextProverb(){S.provIndex=(S.provIndex+1)%S.filteredProvs.length;showProverb();}
+function copyProverb(){
+  const p=S.filteredProvs[S.provIndex%S.filteredProvs.length];
+  navigator.clipboard.writeText(p.sd+'\n'+p.en).then(()=>showToast('ڪاپي ٿي وئي ✓')).catch(()=>showToast('Copy manually'));
 }
-
-function shareProverb() {
-  const p = S.filteredProvs[S.provIndex % S.filteredProvs.length];
-  document.getElementById('psc-sd').textContent = p.sd;
-  document.getElementById('psc-en').textContent = p.en;
-  const area = document.getElementById('prov-share-area');
-  area.style.display = 'block';
-  area.scrollIntoView({ behavior:'smooth', block:'nearest' });
+function shareProverb(){
+  const p=S.filteredProvs[S.provIndex%S.filteredProvs.length];
+  document.getElementById('psc-sd').textContent=p.sd;
+  document.getElementById('psc-en').textContent=p.en;
+  const area=document.getElementById('prov-share-area');
+  area.style.display='block';
+  area.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 // ══════════════════════════════════════════════════
 // LEADERBOARD & BADGES
 // ══════════════════════════════════════════════════
+function earnedBadges(stats){return BADGES.filter(b=>b.check(stats));}
+function earnedIds(stats){return new Set(earnedBadges(stats).map(b=>b.id));}
 
-// ── Badge helpers ──────────────────────────────
-function earnedBadges(stats) { return BADGES.filter(b => b.check(stats)); }
-function earnedIds(stats)    { return new Set(earnedBadges(stats).map(b => b.id)); }
-
-function nextBadgeFor(stats) {
-  const earned = earnedIds(stats);
-  const unearned = BADGES.filter(b => !earned.has(b.id));
-  if (!unearned.length) return null;
-  const scored = unearned.map(b => {
-    const m = b.req.match(/\d+/); const n = m ? +m[0] : 999;
-    return { badge: b, gap: n - stats.recordings };
-  });
-  scored.sort((a, b) => a.gap - b.gap);
+function nextBadgeFor(stats){
+  const earned=earnedIds(stats);
+  const unearned=BADGES.filter(b=>!earned.has(b.id));
+  if(!unearned.length) return null;
+  const scored=unearned.map(b=>{const m=b.req.match(/\d+/);const n=m?+m[0]:999;return{badge:b,gap:n-stats.recordings};});
+  scored.sort((a,b)=>a.gap-b.gap);
   return scored[0];
 }
 
-// ── Fetch leaderboard from backend (falls back to mock) ──
 async function fetchLeaderboard() {
   try {
-    const res = await fetch(`${API}/api/leaderboard`);
-    if (!res.ok) throw new Error();
-    const data = await res.json();
-    if (data.users && data.users.length) {
-      S.lbUsers = data.users;
-    }
-  } catch (_) {
-    // backend not running — keep mock data
-  }
+    const res=await fetch(`${API}/api/leaderboard`);
+    if(!res.ok) throw new Error();
+    const data=await res.json();
+    if(data.users&&data.users.length) S.lbUsers=data.users;
+  } catch(_) {}
   renderLeaderboard();
 }
 
-// ── My profile ──────────────────────────────────
 async function loadMyProfile() {
-  const name = document.getElementById('lb-name-input').value.trim();
-  const city = document.getElementById('lb-city-input').value.trim();
-  if (!name) { showToast('Enter your name first'); return; }
-
-  // Try to fetch real stats from backend
-  let stats = null;
+  const name=document.getElementById('lb-name-input').value.trim().slice(0,80);
+  const city=document.getElementById('lb-city-input').value.trim().slice(0,60);
+  if(!name){showToast('Enter your name first');return;}
+  let stats=null;
   try {
-    const res = await fetch(`${API}/api/profile?name=${encodeURIComponent(name)}`);
-    if (res.ok) stats = await res.json();
-  } catch (_) {}
-
-  // Fall back to mock if not found
-  if (!stats) {
-    stats = S.lbUsers.find(u => u.name.toLowerCase() === name.toLowerCase()) || {
-      name, city: city || 'Unknown',
-      recordings:0, uniqueWords:0, uniqueElders:0,
-      streak:0, shares:0, hasElderName:false, communityNominated:false,
+    const res=await fetch(`${API}/api/profile?name=${encodeURIComponent(name)}`);
+    if(res.ok) stats=await res.json();
+  } catch(_){}
+  if(!stats){
+    stats=S.lbUsers.find(u=>u.name.toLowerCase()===name.toLowerCase())||{
+      name,city:city||'Unknown',
+      recordings:0,uniqueWords:0,uniqueElders:0,
+      streak:0,shares:0,hasElderName:false,communityNominated:false,
     };
   }
-  S.myStats = stats;
+  S.myStats=stats;
   renderProfileCard(stats);
   renderBadgeGrid(stats);
-  document.getElementById('my-profile-wrap').style.display = 'block';
-  document.getElementById('my-profile-wrap').scrollIntoView({ behavior:'smooth', block:'start' });
+  document.getElementById('my-profile-wrap').style.display='block';
+  document.getElementById('my-profile-wrap').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 function renderProfileCard(u) {
-  const earned = earnedBadges(u);
-  const next   = nextBadgeFor(u);
-  const initials = u.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
-
-  let nextHTML = '';
-  if (next) {
-    const reqN = parseInt((next.badge.req.match(/\d+/) || ['?'])[0]);
-    const pct  = isNaN(reqN) ? 0 : Math.min(100, Math.round(u.recordings / reqN * 100));
-    nextHTML = `
-      <div class="mp-next-badge">
-        <div class="mnb-label">
-          <span>Next badge: ${next.badge.icon} ${next.badge.nameEn}</span>
-          <span>${pct}%</span>
-        </div>
-        <div class="mnb-bar"><div class="mnb-fill" style="width:${pct}%"></div></div>
-        <div class="mnb-hint">${next.badge.req}</div>
-      </div>`;
+  const earned=earnedBadges(u);
+  const next=nextBadgeFor(u);
+  const initials=(u.name||'?').split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+  let nextHTML='';
+  if(next){
+    const reqN=parseInt((next.badge.req.match(/\d+/)||['?'])[0]);
+    const pct=isNaN(reqN)?0:Math.min(100,Math.round(u.recordings/reqN*100));
+    nextHTML=`<div class="mp-next-badge">
+      <div class="mnb-label"><span>Next: ${next.badge.icon} ${escHtml(next.badge.nameEn)}</span><span>${pct}%</span></div>
+      <div class="mnb-bar"><div class="mnb-fill" style="width:${pct}%"></div></div>
+      <div class="mnb-hint">${escHtml(next.badge.req)}</div></div>`;
   }
-
-  const earnedHTML = earned.length
-    ? earned.slice(0,8).map(b=>`<div class="mp-badge-chip"><span>${b.icon}</span>${b.nameEn}</div>`).join('')
-    : '<span style="font-family:\'DM Mono\',monospace;font-size:.72rem;color:var(--muted)">No badges yet — start recording!</span>';
-
-  document.getElementById('my-profile-card').innerHTML = `
+  const earnedHTML=earned.length
+    ?earned.slice(0,8).map(b=>`<div class="mp-badge-chip"><span>${b.icon}</span>${escHtml(b.nameEn)}</div>`).join('')
+    :'<span style="font-family:\'DM Mono\',monospace;font-size:.72rem;color:var(--muted)">No badges yet — start recording!</span>';
+  document.getElementById('my-profile-card').innerHTML=`
     <div class="mp-top">
       <div class="mp-avatar">${initials}</div>
       <div>
-        <div class="mp-name">${u.name}</div>
-        <div class="mp-city">${u.city || '—'}</div>
+        <div class="mp-name">${escHtml(u.name)}</div>
+        <div class="mp-city">${escHtml(u.city||'—')}</div>
         <div class="mp-badge-count">${earned.length} badge${earned.length!==1?'s':''} earned</div>
       </div>
     </div>
@@ -2296,46 +2157,42 @@ function renderProfileCard(u) {
       <div class="mps"><span class="mps-num">${u.streak}</span><span class="mps-lbl">day streak</span></div>
     </div>
     ${nextHTML}
-    <div class="mp-earned">
-      <div class="mp-earned-label">Earned badges</div>
-      <div class="mp-earned-list">${earnedHTML}</div>
-    </div>`;
+    <div class="mp-earned"><div class="mp-earned-label">Earned badges</div><div class="mp-earned-list">${earnedHTML}</div></div>`;
 }
 
-// ── Leaderboard render ──────────────────────────
-function lbSort(key, btn) {
-  S.lbSort = key;
-  document.querySelectorAll('.lb-ctrl').forEach(b => b.classList.remove('active'));
+function lbSort(key,btn){
+  S.lbSort=key;
+  document.querySelectorAll('.lb-ctrl').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
   renderLeaderboard();
 }
 
 function renderLeaderboard() {
-  const lb = document.getElementById('leaderboard');
-  lb.innerHTML = '';
-  const sorted = [...S.lbUsers].sort((a, b) => {
-    if (S.lbSort === 'badges') return earnedBadges(b).length - earnedBadges(a).length;
-    if (S.lbSort === 'words')  return b.uniqueWords - a.uniqueWords;
-    return b.recordings - a.recordings;
+  const lb=document.getElementById('leaderboard');
+  lb.innerHTML='';
+  const sorted=[...S.lbUsers].sort((a,b)=>{
+    if(S.lbSort==='badges') return earnedBadges(b).length-earnedBadges(a).length;
+    if(S.lbSort==='words')  return b.uniqueWords-a.uniqueWords;
+    return b.recordings-a.recordings;
   });
-  sorted.forEach((u, i) => {
-    const rank   = i + 1;
-    const badges = earnedBadges(u);
-    const top4   = [...badges].sort((a,b) => TIER_ORDER[b.tier]-TIER_ORDER[a.tier]).slice(0,4);
-    const rankDisp = rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':'#'+rank;
-    const countVal = S.lbSort==='badges' ? badges.length : S.lbSort==='words' ? u.uniqueWords : u.recordings;
-    const countLbl = S.lbSort==='badges' ? 'badges' : S.lbSort==='words' ? 'unique words' : 'recordings';
-    const row = document.createElement('div');
-    row.className = `lb-row${rank<=3?' rank-'+rank:''}`;
-    row.style.animationDelay = (i*.05)+'s';
-    row.innerHTML = `
+  sorted.forEach((u,i)=>{
+    const rank=i+1;
+    const badges=earnedBadges(u);
+    const top4=[...badges].sort((a,b)=>TIER_ORDER[b.tier]-TIER_ORDER[a.tier]).slice(0,4);
+    const rankDisp=rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':'#'+rank;
+    const countVal=S.lbSort==='badges'?badges.length:S.lbSort==='words'?u.uniqueWords:u.recordings;
+    const countLbl=S.lbSort==='badges'?'badges':S.lbSort==='words'?'unique words':'recordings';
+    const row=document.createElement('div');
+    row.className=`lb-row${rank<=3?' rank-'+rank:''}`;
+    row.style.animationDelay=(i*.05)+'s';
+    row.innerHTML=`
       <div class="lb-rank">${rankDisp}</div>
       <div class="lb-identity">
-        <div class="lb-name">${u.name}</div>
-        <div class="lb-city">${u.city}</div>
+        <div class="lb-name">${escHtml(u.name||u.display_name||'—')}</div>
+        <div class="lb-city">${escHtml(u.city||'')}</div>
       </div>
       <div class="lb-badges">
-        ${top4.map(b=>`<span class="lb-badge-icon" data-tip="${b.nameEn}">${b.icon}</span>`).join('')}
+        ${top4.map(b=>`<span class="lb-badge-icon" data-tip="${escHtml(b.nameEn)}">${b.icon}</span>`).join('')}
         ${badges.length>4?`<span style="font-family:'DM Mono',monospace;font-size:.65rem;color:var(--muted);align-self:center">+${badges.length-4}</span>`:''}
       </div>
       <div class="lb-count">
@@ -2346,26 +2203,25 @@ function renderLeaderboard() {
   });
 }
 
-// ── Badge catalogue render ──────────────────────
-function renderBadgeGrid(myStats = null) {
-  const grid = document.getElementById('badge-grid');
-  grid.innerHTML = '';
-  const myEarned = myStats ? earnedIds(myStats) : new Set();
-  const sorted = [...BADGES].sort((a,b) => {
-    const ae = myEarned.has(a.id)?0:1, be = myEarned.has(b.id)?0:1;
-    if (ae!==be) return ae-be;
+function renderBadgeGrid(myStats=null) {
+  const grid=document.getElementById('badge-grid');
+  grid.innerHTML='';
+  const myEarned=myStats?earnedIds(myStats):new Set();
+  const sorted=[...BADGES].sort((a,b)=>{
+    const ae=myEarned.has(a.id)?0:1,be=myEarned.has(b.id)?0:1;
+    if(ae!==be) return ae-be;
     return TIER_ORDER[b.tier]-TIER_ORDER[a.tier];
   });
-  sorted.forEach(b => {
-    const earned = myEarned.has(b.id);
-    const card = document.createElement('div');
-    card.className = `badge-card tier-${b.tier}${earned?' earned':' locked'}`;
-    card.innerHTML = `
+  sorted.forEach(b=>{
+    const earned=myEarned.has(b.id);
+    const card=document.createElement('div');
+    card.className=`badge-card tier-${b.tier}${earned?' earned':' locked'}`;
+    card.innerHTML=`
       <div class="tier-pip">${b.tier}</div>
       <span class="badge-icon">${b.icon}</span>
-      <div class="badge-name">${b.name}</div>
-      <div class="badge-name-en">${b.nameEn}</div>
-      <div class="badge-desc">${b.req}</div>
+      <div class="badge-name">${escHtml(b.name)}</div>
+      <div class="badge-name-en">${escHtml(b.nameEn)}</div>
+      <div class="badge-desc">${escHtml(b.req)}</div>
       ${earned?'<div class="badge-earned-tag">✓ earned</div>':''}`;
     grid.appendChild(card);
   });
@@ -2375,216 +2231,161 @@ function renderBadgeGrid(myStats = null) {
 // TOAST
 // ══════════════════════════════════════════════════
 let _toastTimer;
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
   clearTimeout(_toastTimer);
-  _toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+  _toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
 }
 
 // ══════════════════════════════════════════════════
 // AUTH STATE
 // ══════════════════════════════════════════════════
-const Auth = {
-  token: localStorage.getItem('sindhu_token') || null,
-  user:  JSON.parse(localStorage.getItem('sindhu_user') || 'null'),
-
-  save(token, user) {
-    this.token = token; this.user = user;
-    localStorage.setItem('sindhu_token', token);
-    localStorage.setItem('sindhu_user', JSON.stringify(user));
+const Auth={
+  token:localStorage.getItem('sindhu_token')||null,
+  user:JSON.parse(localStorage.getItem('sindhu_user')||'null'),
+  save(token,user){
+    this.token=token;this.user=user;
+    localStorage.setItem('sindhu_token',token);
+    localStorage.setItem('sindhu_user',JSON.stringify(user));
   },
-  clear() {
-    this.token = null; this.user = null;
+  clear(){
+    this.token=null;this.user=null;
     localStorage.removeItem('sindhu_token');
     localStorage.removeItem('sindhu_user');
   },
-  headers() {
-    return this.token ? { 'Authorization': `Bearer ${this.token}` } : {};
-  },
+  headers(){return this.token?{'Authorization':`Bearer ${this.token}`}:{};}
 };
 
-// ── Auth API helpers ────────────────────────────
-async function apiPost(url, body, extraHeaders = {}) {
-  const r = await fetch(`${API}${url}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...Auth.headers(), ...extraHeaders },
-    body: JSON.stringify(body),
+async function apiPost(url,body){
+  const r=await fetch(`${API}${url}`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json',...Auth.headers()},
+    body:JSON.stringify(body),
   });
-  return { ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) };
+  return{ok:r.ok,status:r.status,data:await r.json().catch(()=>({}))};
 }
-
-async function apiGet(url) {
-  const r = await fetch(`${API}${url}`, { headers: Auth.headers() });
-  return { ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) };
+async function apiGet(url){
+  const r=await fetch(`${API}${url}`,{headers:Auth.headers()});
+  return{ok:r.ok,status:r.status,data:await r.json().catch(()=>({}))};
 }
-
-async function apiPatch(url, body) {
-  const r = await fetch(`${API}${url}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', ...Auth.headers() },
-    body: JSON.stringify(body),
+async function apiPatch(url,body){
+  const r=await fetch(`${API}${url}`,{
+    method:'PATCH',
+    headers:{'Content-Type':'application/json',...Auth.headers()},
+    body:JSON.stringify(body),
   });
-  return { ok: r.ok, data: await r.json().catch(() => ({})) };
+  return{ok:r.ok,data:await r.json().catch(()=>({}))};
 }
 
 // ══════════════════════════════════════════════════
 // NAV AUTH RENDERING
 // ══════════════════════════════════════════════════
-function renderNavAuth() {
-  const el = document.getElementById('nav-auth');
-  const profileTab = document.getElementById('tab-profile');
-  if (Auth.user) {
-    const u = Auth.user;
-    const initials = (u.display_name || u.username || '?').split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
-    el.innerHTML = `
-      <div class="nav-avatar" onclick="showSection('profile')" title="${u.display_name || u.username}">
-        ${u.avatar_url
-          ? `<img src="${u.avatar_url}" alt="avatar"/>`
-          : initials}
-      </div>`;
-    profileTab.style.display = '';
+function renderNavAuth(){
+  const el=document.getElementById('nav-auth');
+  const profileTab=document.getElementById('tab-profile');
+  if(Auth.user){
+    const u=Auth.user;
+    const initials=(u.display_name||u.username||'?').split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+    el.innerHTML=`<div class="nav-avatar" onclick="showSection('profile')" title="${escHtml(u.display_name||u.username||'')}">
+      ${u.avatar_url?`<img src="${escHtml(u.avatar_url)}" alt="avatar"/>`:initials}</div>`;
+    profileTab.style.display='';
   } else {
-    el.innerHTML = `
-      <button class="nav-auth-btn" onclick="openAuthModal('login')">Login</button>
+    el.innerHTML=`<button class="nav-auth-btn" onclick="openAuthModal('login')">Login</button>
       <button class="nav-auth-btn primary" onclick="openAuthModal('register')">Join</button>`;
-    profileTab.style.display = 'none';
+    profileTab.style.display='none';
   }
 }
 
-// ══════════════════════════════════════════════════
-// AUTH MODAL
-// ══════════════════════════════════════════════════
-function openAuthModal(tab = 'login') {
-  switchAuthTab(tab);
-  document.getElementById('auth-modal').classList.add('open');
-}
-
-function closeAuthModal(e) {
-  if (e && e.target !== document.getElementById('auth-modal')) return;
+function openAuthModal(tab='login'){switchAuthTab(tab);document.getElementById('auth-modal').classList.add('open');}
+function closeAuthModal(e){
+  if(e&&e.target!==document.getElementById('auth-modal')) return;
   document.getElementById('auth-modal').classList.remove('open');
 }
-
-function switchAuthTab(tab) {
-  ['login','register'].forEach(t => {
-    document.getElementById(`atab-${t}`).classList.toggle('active', t === tab);
-    document.getElementById(`aform-${t}`).classList.toggle('active', t === tab);
+function switchAuthTab(tab){
+  ['login','register'].forEach(t=>{
+    document.getElementById(`atab-${t}`).classList.toggle('active',t===tab);
+    document.getElementById(`aform-${t}`).classList.toggle('active',t===tab);
   });
-  document.getElementById('li-err').textContent = '';
-  document.getElementById('re-err').textContent = '';
+  document.getElementById('li-err').textContent='';
+  document.getElementById('re-err').textContent='';
 }
 
-async function doLogin() {
-  const username = document.getElementById('li-username').value.trim();
-  const password = document.getElementById('li-password').value.trim();
-  const errEl    = document.getElementById('li-err');
-  errEl.textContent = '';
-  if (!username || !password) { errEl.textContent = 'Fill in all fields.'; return; }
-
-  const { ok, data } = await apiPost('/api/auth/login', { username, password });
-  if (ok) {
-    Auth.save(data.token, data.user);
+async function doLogin(){
+  const username=document.getElementById('li-username').value.trim().slice(0,30);
+  const password=document.getElementById('li-password').value.trim();
+  const errEl=document.getElementById('li-err');
+  errEl.textContent='';
+  if(!username||!password){errEl.textContent='Fill in all fields.';return;}
+  const{ok,data}=await apiPost('/api/auth/login',{username,password});
+  if(ok){
+    Auth.save(data.token,data.user);
     document.getElementById('auth-modal').classList.remove('open');
-    renderNavAuth();
-    initHomepage();
-    showToast(`خوش آمديد، ${data.user.display_name || data.user.username}! ✓`);
-    enterApp('profile');
-    loadProfileSection();
-  } else {
-    errEl.textContent = data.error || 'Login failed.';
-  }
+    renderNavAuth();initHomepage();
+    showToast(`خوش آمديد، ${data.user.display_name||data.user.username}! ✓`);
+    enterApp('profile');loadProfileSection();
+  } else { errEl.textContent=data.error||'Login failed.'; }
 }
 
-async function doRegister() {
-  const username     = document.getElementById('re-username').value.trim();
-  const display_name = document.getElementById('re-displayname').value.trim();
-  const password     = document.getElementById('re-password').value.trim();
-  const city         = document.getElementById('re-city').value.trim();
-  const errEl        = document.getElementById('re-err');
-  errEl.textContent  = '';
-  if (!username || !password) { errEl.textContent = 'Username and password required.'; return; }
-
-  const { ok, data } = await apiPost('/api/auth/register', { username, display_name, password, city });
-  if (ok) {
-    Auth.save(data.token, data.user);
+async function doRegister(){
+  const username=document.getElementById('re-username').value.trim().slice(0,30);
+  const display_name=document.getElementById('re-displayname').value.trim().slice(0,80);
+  const password=document.getElementById('re-password').value.trim();
+  const city=document.getElementById('re-city').value.trim().slice(0,60);
+  const errEl=document.getElementById('re-err');
+  errEl.textContent='';
+  if(!username||!password){errEl.textContent='Username and password required.';return;}
+  const{ok,data}=await apiPost('/api/auth/register',{username,display_name,password,city});
+  if(ok){
+    Auth.save(data.token,data.user);
     document.getElementById('auth-modal').classList.remove('open');
-    renderNavAuth();
-    initHomepage();
-    showToast(`خوش آمديد سنڌو ۾، ${data.user.display_name || data.user.username}! ✓`);
-    enterApp('profile');
-    loadProfileSection();
-  } else {
-    errEl.textContent = data.error || 'Registration failed.';
-  }
+    renderNavAuth();initHomepage();
+    showToast(`خوش آمديد سنڌو ۾، ${data.user.display_name||data.user.username}! ✓`);
+    enterApp('profile');loadProfileSection();
+  } else { errEl.textContent=data.error||'Registration failed.'; }
 }
 
-// ── Google Sign-In ──────────────────────────────
-function doGoogleAuth() {
-  const clientId = window.__GOOGLE_CLIENT_ID__;
-  if (!clientId) {
-    showToast('Google Sign-In not configured on this server yet.');
-    return;
-  }
-  // Load Google Identity Services on demand
-  if (!window.google) {
-    const s = document.createElement('script');
-    s.src = 'https://accounts.google.com/gsi/client';
-    s.onload = () => triggerGooglePicker(clientId);
-    document.head.appendChild(s);
-  } else {
-    triggerGooglePicker(clientId);
-  }
+function doGoogleAuth(){
+  const clientId=window.__GOOGLE_CLIENT_ID__;
+  if(!clientId){showToast('Google Sign-In not configured on this server yet.');return;}
+  if(!window.google){
+    const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';
+    s.onload=()=>triggerGooglePicker(clientId);document.head.appendChild(s);
+  } else { triggerGooglePicker(clientId); }
 }
 
-function triggerGooglePicker(clientId) {
+function triggerGooglePicker(clientId){
   window.google.accounts.id.initialize({
-    client_id: clientId,
-    callback: async (resp) => {
-      const { ok, data } = await apiPost('/api/auth/google', { id_token: resp.credential });
-      if (ok) {
-        Auth.save(data.token, data.user);
+    client_id:clientId,
+    callback:async(resp)=>{
+      const{ok,data}=await apiPost('/api/auth/google',{id_token:resp.credential});
+      if(ok){
+        Auth.save(data.token,data.user);
         document.getElementById('auth-modal').classList.remove('open');
         renderNavAuth();
-        showToast(`خوش آمديد، ${data.user.display_name || data.user.username}! ✓`);
-        showSection('profile');
-        loadProfileSection();
-      } else {
-        showToast(data.error || 'Google sign-in failed.');
-      }
+        showToast(`خوش آمديد، ${data.user.display_name||data.user.username}! ✓`);
+        showSection('profile');loadProfileSection();
+      } else { showToast(data.error||'Google sign-in failed.'); }
     },
   });
   window.google.accounts.id.prompt();
 }
 
-function doLogout() {
-  Auth.clear();
-  renderNavAuth();
-  showToast('Logged out.');
-  showHomepage();
-}
+function doLogout(){Auth.clear();renderNavAuth();showToast('Logged out.');showHomepage();}
 
 // ══════════════════════════════════════════════════
 // PROFILE SECTION
 // ══════════════════════════════════════════════════
-async function loadProfileSection() {
-  const guestEl = document.getElementById('profile-guest');
-  const userEl  = document.getElementById('profile-user');
-
-  if (!Auth.user) {
-    guestEl.style.display = 'block';
-    userEl.style.display  = 'none';
-    return;
-  }
-
-  guestEl.style.display = 'none';
-  userEl.style.display  = 'block';
-
+async function loadProfileSection(){
+  const guestEl=document.getElementById('profile-guest');
+  const userEl=document.getElementById('profile-user');
+  if(!Auth.user){guestEl.style.display='block';userEl.style.display='none';return;}
+  guestEl.style.display='none';userEl.style.display='block';
   renderProfileHero(Auth.user);
-
-  try {
-    const { ok, data } = await apiGet(`/api/users/${Auth.user.id}/profile`);
-    if (ok) {
-      Auth.save(Auth.token, data.user);
+  try{
+    const{ok,data}=await apiGet(`/api/users/${Auth.user.id}/profile`);
+    if(ok){
+      Auth.save(Auth.token,data.user);
       renderProfileHero(data.user);
       renderProfileStats(data.stats);
       renderStreakCalendar(data.activity);
@@ -2592,281 +2393,207 @@ async function loadProfileSection() {
       renderProfileBadges(data.stats);
       renderProfileActivity(data.activity);
     }
-  } catch (_) {}
+  } catch(_){}
 }
 
-function renderProfileHero(u) {
-  const initials = (u.display_name || u.username || '?')
-    .split(' ').map(n => n[0]).join('').slice(0,2).toUpperCase();
-  const av = document.getElementById('ph-avatar');
-  av.innerHTML = u.avatar_url ? `<img src="${u.avatar_url}" alt="avatar"/>` : initials;
-  document.getElementById('ph-name').textContent    = u.display_name || u.username;
-  document.getElementById('ph-username').textContent = '@' + u.username;
-  document.getElementById('ph-city').textContent    = u.city ? '📍 ' + u.city : '';
-  document.getElementById('ph-bio').textContent     = u.bio  || '';
-  const joined = u.created_at
-    ? new Date(u.created_at).toLocaleDateString('en-GB',{year:'numeric',month:'long'})
-    : '';
-  document.getElementById('ph-joined').textContent = joined ? `Member since ${joined}` : '';
-  document.getElementById('ep-displayname').value  = u.display_name || '';
-  document.getElementById('ep-city').value         = u.city || '';
-  document.getElementById('ep-bio').value          = u.bio  || '';
+function renderProfileHero(u){
+  const initials=(u.display_name||u.username||'?').split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+  const av=document.getElementById('ph-avatar');
+  if(u.avatar_url){av.innerHTML=`<img src="${escHtml(u.avatar_url)}" alt="avatar"/>`;}
+  else{av.textContent=initials;}
+  document.getElementById('ph-name').textContent=u.display_name||u.username;
+  document.getElementById('ph-username').textContent='@'+(u.username||'');
+  document.getElementById('ph-city').textContent=u.city?'📍 '+u.city:'';
+  document.getElementById('ph-bio').textContent=u.bio||'';
+  const joined=u.created_at?new Date(u.created_at).toLocaleDateString('en-GB',{year:'numeric',month:'long'}):'';
+  document.getElementById('ph-joined').textContent=joined?`Member since ${joined}`:'';
+  document.getElementById('ep-displayname').value=u.display_name||'';
+  document.getElementById('ep-city').value=u.city||'';
+  document.getElementById('ep-bio').value=u.bio||'';
 }
 
-function animateRing(id, value, max) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  const circ = 2 * Math.PI * 32; // r=32
-  const pct  = Math.min(value / max, 1);
-  setTimeout(() => {
-    el.style.strokeDasharray = `${pct * circ} ${circ}`;
-  }, 80);
+function animateRing(id,value,max){
+  const el=document.getElementById(id);
+  if(!el) return;
+  const circ=2*Math.PI*32;
+  const pct=Math.min(value/max,1);
+  setTimeout(()=>{el.style.strokeDasharray=`${pct*circ} ${circ}`;},80);
 }
 
-function renderProfileStats(stats) {
-  const rec  = stats.recordings   || 0;
-  const wds  = stats.uniqueWords  || 0;
-  const str  = stats.streak       || 0;
-  const bdg  = (stats.earnedBadges || []).length;
-
-  // Numbers
-  document.getElementById('ps-recordings').textContent = rec;
-  document.getElementById('ps-words').textContent      = wds;
-  document.getElementById('ps-streak').textContent     = str;
-  document.getElementById('ps-badges').textContent     = bdg;
-
-  // Streak badge in avatar
-  document.getElementById('prf-streak-num').textContent = str;
-  document.getElementById('prf-streak-big').textContent = str;
-  document.getElementById('prf-best-streak').textContent = str; // backend doesn't store best yet — same for now
-  document.getElementById('prf-total-days').textContent  = stats.totalActiveDays || wds; // proxy
-
-  // Animate rings (max values for full ring)
-  animateRing('ring-recordings', rec,  Math.max(rec, 50));
-  animateRing('ring-words',      wds,  Math.max(wds, 20));
-  animateRing('ring-streak',     str,  Math.max(str, 30));
-  animateRing('ring-badges',     bdg,  BADGES.length);
+function renderProfileStats(stats){
+  const rec=stats.recordings||0,wds=stats.uniqueWords||0,str=stats.streak||0;
+  const bdg=(stats.earnedBadges||[]).length;
+  document.getElementById('ps-recordings').textContent=rec;
+  document.getElementById('ps-words').textContent=wds;
+  document.getElementById('ps-streak').textContent=str;
+  document.getElementById('ps-badges').textContent=bdg;
+  document.getElementById('prf-streak-num').textContent=str;
+  document.getElementById('prf-streak-big').textContent=str;
+  document.getElementById('prf-best-streak').textContent=str;
+  document.getElementById('prf-total-days').textContent=stats.totalActiveDays||wds;
+  animateRing('ring-recordings',rec,Math.max(rec,50));
+  animateRing('ring-words',wds,Math.max(wds,20));
+  animateRing('ring-streak',str,Math.max(str,30));
+  animateRing('ring-badges',bdg,BADGES.length);
 }
 
-function renderStreakCalendar(activity) {
-  const cal = document.getElementById('prf-calendar');
-  if (!cal) return;
-
-  // Build set of dates that have recordings
-  const recordedDates = new Set(
-    (activity || []).map(r => r.created_at ? r.created_at.slice(0,10) : null).filter(Boolean)
-  );
-
-  const today    = new Date();
-  const todayStr = today.toISOString().slice(0,10);
-
-  // Show last 10 weeks (70 days) starting from the most recent Monday
-  const days = 70;
-  const start = new Date(today);
-  start.setDate(today.getDate() - days + 1);
-
-  // Day-of-week headers
-  const headers = ['M','T','W','T','F','S','S'];
-  cal.innerHTML = headers.map(d =>
-    `<div class="prf-cal-header">${d}</div>`
-  ).join('');
-
-  // Fill days
-  for (let i = 0; i < days; i++) {
-    const d   = new Date(start);
-    d.setDate(start.getDate() + i);
-    const ds  = d.toISOString().slice(0,10);
-    const cls = ['prf-cal-day',
-      ds === todayStr   ? 'today'    : '',
-      recordedDates.has(ds) ? 'recorded' : '',
-    ].filter(Boolean).join(' ');
-    cal.innerHTML += `<div class="${cls}" title="${ds}"></div>`;
+function renderStreakCalendar(activity){
+  const cal=document.getElementById('prf-calendar');
+  if(!cal) return;
+  const recordedDates=new Set((activity||[]).map(r=>r.created_at?r.created_at.slice(0,10):null).filter(Boolean));
+  const today=new Date();
+  const todayStr=today.toISOString().slice(0,10);
+  const days=70;
+  const start=new Date(today);
+  start.setDate(today.getDate()-days+1);
+  const headers=['M','T','W','T','F','S','S'];
+  cal.innerHTML=headers.map(d=>`<div class="prf-cal-header">${d}</div>`).join('');
+  for(let i=0;i<days;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);
+    const ds=d.toISOString().slice(0,10);
+    const cls=['prf-cal-day',ds===todayStr?'today':'',recordedDates.has(ds)?'recorded':''].filter(Boolean).join(' ');
+    cal.innerHTML+=`<div class="${cls}" title="${ds}"></div>`;
   }
-
-  // Count active days
-  document.getElementById('prf-total-days').textContent = recordedDates.size;
+  document.getElementById('prf-total-days').textContent=recordedDates.size;
 }
 
-function renderMedalShelf(stats) {
-  const shelf = document.getElementById('prf-medal-shelf');
-  if (!shelf) return;
-  const earned = stats.earnedBadges || [];
-  if (!earned.length) {
-    shelf.innerHTML = `<div style="font-family:'DM Mono',monospace;font-size:.78rem;color:var(--muted)">No medals yet — start recording to earn your first! 🎙</div>`;
-    return;
-  }
-  // Sort by tier prestige
-  const order = {diamond:0,platinum:1,gold:2,silver:3,bronze:4};
-  const sorted = [...earned].sort((a,b) => (order[a.tier]||9) - (order[b.tier]||9));
-  shelf.innerHTML = sorted.map(b => `
-    <div class="prf-medal tier-${b.tier}" title="${b.nameEn} — ${b.req}">
+function renderMedalShelf(stats){
+  const shelf=document.getElementById('prf-medal-shelf');
+  if(!shelf) return;
+  const earned=stats.earnedBadges||[];
+  if(!earned.length){shelf.innerHTML=`<div style="font-family:'DM Mono',monospace;font-size:.78rem;color:var(--muted)">No medals yet — start recording to earn your first! 🎙</div>`;return;}
+  const order={diamond:0,platinum:1,gold:2,silver:3,bronze:4};
+  const sorted=[...earned].sort((a,b)=>(order[a.tier]||9)-(order[b.tier]||9));
+  shelf.innerHTML=sorted.map(b=>`
+    <div class="prf-medal tier-${b.tier}" title="${escHtml(b.nameEn)} — ${escHtml(b.req)}">
       <span class="prf-medal-icon">${b.icon}</span>
-      <span class="prf-medal-name">${b.nameEn}</span>
+      <span class="prf-medal-name">${escHtml(b.nameEn)}</span>
     </div>`).join('');
 }
 
-function renderProfileBadges(stats) {
-  const grid = document.getElementById('profile-badge-grid');
-  grid.innerHTML = '';
-  const myEarned = new Set((stats.earnedBadges || []).map(b => b.id));
-  const sorted = [...BADGES].sort((a,b) => {
-    const ae = myEarned.has(a.id)?0:1, be = myEarned.has(b.id)?0:1;
-    if (ae !== be) return ae - be;
-    return TIER_ORDER[b.tier] - TIER_ORDER[a.tier];
+function renderProfileBadges(stats){
+  const grid=document.getElementById('profile-badge-grid');
+  grid.innerHTML='';
+  const myEarned=new Set((stats.earnedBadges||[]).map(b=>b.id));
+  const sorted=[...BADGES].sort((a,b)=>{
+    const ae=myEarned.has(a.id)?0:1,be=myEarned.has(b.id)?0:1;
+    if(ae!==be) return ae-be;
+    return TIER_ORDER[b.tier]-TIER_ORDER[a.tier];
   });
-  sorted.forEach(b => {
-    const earned = myEarned.has(b.id);
-    const card = document.createElement('div');
-    card.className = `badge-card tier-${b.tier}${earned?' earned':' locked'}`;
-    card.innerHTML = `
-      <div class="tier-pip">${b.tier}</div>
-      <span class="badge-icon">${b.icon}</span>
-      <div class="badge-name">${b.name}</div>
-      <div class="badge-name-en">${b.nameEn}</div>
-      <div class="badge-desc">${b.req}</div>
-      ${earned?'<div class="badge-earned-tag">✓ earned</div>':''}`;
+  sorted.forEach(b=>{
+    const earned=myEarned.has(b.id);
+    const card=document.createElement('div');
+    card.className=`badge-card tier-${b.tier}${earned?' earned':' locked'}`;
+    card.innerHTML=`<div class="tier-pip">${b.tier}</div><span class="badge-icon">${b.icon}</span>
+      <div class="badge-name">${escHtml(b.name)}</div><div class="badge-name-en">${escHtml(b.nameEn)}</div>
+      <div class="badge-desc">${escHtml(b.req)}</div>${earned?'<div class="badge-earned-tag">✓ earned</div>':''}`;
     grid.appendChild(card);
   });
 }
 
-function renderProfileActivity(activity) {
-  const el = document.getElementById('profile-activity');
-  if (!activity || !activity.length) {
-    el.innerHTML = '<div style="font-family:\'DM Mono\',monospace;font-size:.78rem;color:var(--muted);padding:14px 0">No recordings yet — go record something!</div>';
+function renderProfileActivity(activity){
+  const el=document.getElementById('profile-activity');
+  if(!activity||!activity.length){
+    el.innerHTML='<div style="font-family:\'DM Mono\',monospace;font-size:.78rem;color:var(--muted);padding:14px 0">No recordings yet — go record something!</div>';
     return;
   }
-  el.innerHTML = activity.map(r => {
-    const d = r.created_at ? new Date(r.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) : '';
-    return `
-      <div class="activity-item">
-        ${r.audio_url ? `<button class="ai-play" onclick="playUrl('${r.audio_url}')">▶</button>` : ''}
-        <div style="flex:1;min-width:0">
-          <div class="ai-word">${r.word_sd}</div>
-          ${r.word_en ? `<div class="ai-en">${r.word_en}</div>` : ''}
-        </div>
-        <div class="ai-date">${d}</div>
-      </div>`;
+  el.innerHTML=activity.map(r=>{
+    const d=r.created_at?new Date(r.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+    const audioBtn=r.audio_url?`<button class="ai-play" onclick="playUrl(${JSON.stringify(r.audio_url)})">▶</button>`:'';
+    return `<div class="activity-item">${audioBtn}
+      <div style="flex:1;min-width:0">
+        <div class="ai-word">${escHtml(r.word_sd)}</div>
+        ${r.word_en?`<div class="ai-en">${escHtml(r.word_en)}</div>`:''}
+      </div>
+      <div class="ai-date">${escHtml(d)}</div></div>`;
   }).join('');
 }
 
-function playUrl(url) {
-  new Audio(url).play().catch(() => showToast('Could not play audio'));
+function playUrl(url){new Audio(url).play().catch(()=>showToast('Could not play audio'));}
+function toggleEditForm(){document.getElementById('edit-profile-form').classList.toggle('open');}
+async function saveProfile(){
+  const display_name=document.getElementById('ep-displayname').value.trim().slice(0,80);
+  const city=document.getElementById('ep-city').value.trim().slice(0,60);
+  const bio=document.getElementById('ep-bio').value.trim().slice(0,300);
+  const errEl=document.getElementById('ep-err');errEl.textContent='';
+  const{ok,data}=await apiPatch('/api/auth/update',{display_name,city,bio});
+  if(ok){Auth.save(Auth.token,data.user);renderProfileHero(data.user);renderNavAuth();toggleEditForm();showToast('Profile updated ✓');}
+  else{errEl.textContent=data.error||'Update failed.';}
 }
 
-// ── Edit profile ────────────────────────────────
-function toggleEditForm() {
-  document.getElementById('edit-profile-form').classList.toggle('open');
-}
-
-async function saveProfile() {
-  const display_name = document.getElementById('ep-displayname').value.trim();
-  const city         = document.getElementById('ep-city').value.trim();
-  const bio          = document.getElementById('ep-bio').value.trim();
-  const errEl        = document.getElementById('ep-err');
-  errEl.textContent  = '';
-
-  const { ok, data } = await apiPatch('/api/auth/update', { display_name, city, bio });
-  if (ok) {
-    Auth.save(Auth.token, data.user);
-    renderProfileHero(data.user);
-    renderNavAuth();
-    toggleEditForm();
-    showToast('Profile updated ✓');
-  } else {
-    errEl.textContent = data.error || 'Update failed.';
-  }
-}
-
-// ── On startup: restore session ─────────────────
-async function restoreSession() {
-  if (!Auth.token) { renderNavAuth(); initHomepage(); return; }
-  try {
-    const { ok, data } = await apiGet('/api/auth/me');
-    if (ok) {
-      Auth.save(Auth.token, data.user);
-    } else {
-      Auth.clear();
-    }
-  } catch (_) {}
-  renderNavAuth();
-  initHomepage(); // re-render homepage with correct logged-in state
+async function restoreSession(){
+  if(!Auth.token){renderNavAuth();initHomepage();return;}
+  try{
+    const{ok,data}=await apiGet('/api/auth/me');
+    if(ok){Auth.save(Auth.token,data.user);}else{Auth.clear();}
+  }catch(_){}
+  renderNavAuth();initHomepage();
 }
 
 // ══════════════════════════════════════════════════
 // HOMEPAGE
 // ══════════════════════════════════════════════════
-
-// Sections that require an account
-const AUTH_REQUIRED_SECTIONS = new Set(['record', 'profile']);
-
-function enterApp(section) {
-  if (AUTH_REQUIRED_SECTIONS.has(section) && !Auth.user) {
+const AUTH_REQUIRED_SECTIONS=new Set(['record','profile']);
+function enterApp(section){
+  if(AUTH_REQUIRED_SECTIONS.has(section)&&!Auth.user){
     openAuthModal('register');
     showToast('اڪائونٽ ٺاهيو يا لاگ ان ڪريو — Create an account to continue');
     return;
   }
   document.getElementById('homepage').classList.add('hidden');
-  const features = document.getElementById('hp-features');
-  if (features) features.classList.add('hidden');
+  const features=document.getElementById('hp-features');
+  if(features) features.classList.add('hidden');
   document.getElementById('app-shell').classList.remove('hidden');
-  showSection(section || 'learn');
-  window.scrollTo(0, 0);
+  showSection(section||'learn');
+  window.scrollTo(0,0);
 }
 
-function showHomepage() {
+function showHomepage(){
   document.getElementById('homepage').classList.remove('hidden');
-  const features = document.getElementById('hp-features');
-  if (features) features.classList.remove('hidden');
+  const features=document.getElementById('hp-features');
+  if(features) features.classList.remove('hidden');
   document.getElementById('app-shell').classList.add('hidden');
   initHomepage();
-  window.scrollTo(0, 0);
+  window.scrollTo(0,0);
 }
 
-async function loadHomepageStats() {
-  try {
-    const r = await fetch(`${API}/api/stats`);
-    if (!r.ok) return;
-    const d = await r.json();
-    const setNum = (id, n) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      // Animate count-up
-      const target = parseInt(n) || 0;
-      let cur = 0;
-      const step = Math.max(1, Math.floor(target / 40));
-      const tick = setInterval(() => {
-        cur = Math.min(cur + step, target);
-        el.textContent = cur.toLocaleString();
-        if (cur >= target) clearInterval(tick);
-      }, 30);
+async function loadHomepageStats(){
+  try{
+    const r=await fetch(`${API}/api/stats`);
+    if(!r.ok) return;
+    const d=await r.json();
+    const setNum=(id,n)=>{
+      const el=document.getElementById(id);
+      if(!el) return;
+      const target=parseInt(n)||0;let cur=0;
+      const step=Math.max(1,Math.floor(target/40));
+      const tick=setInterval(()=>{
+        cur=Math.min(cur+step,target);
+        el.textContent=cur.toLocaleString();
+        if(cur>=target) clearInterval(tick);
+      },30);
     };
-    setNum('hp-stat-recordings',   d.total_recordings    || 0);
-    setNum('hp-stat-words',        d.unique_words        || 0);
-    setNum('hp-stat-contributors', d.unique_contributors || 0);
-  } catch (_) {}
+    setNum('hp-stat-recordings',d.total_recordings||0);
+    setNum('hp-stat-words',d.unique_words||0);
+    setNum('hp-stat-contributors',d.unique_contributors||0);
+  }catch(_){}
 }
 
-function initHomepage() {
-  // Show welcome-back bar if logged in
-  const welcome = document.getElementById('hp-welcome');
-  const hpNavRight = document.getElementById('hp-nav-right');
-  if (Auth.user) {
-    const name = Auth.user.display_name || Auth.user.username || 'friend';
-    document.getElementById('hp-welcome-name').textContent = name;
+function initHomepage(){
+  const welcome=document.getElementById('hp-welcome');
+  const hpNavRight=document.getElementById('hp-nav-right');
+  if(Auth.user){
+    const name=Auth.user.display_name||Auth.user.username||'friend';
+    document.getElementById('hp-welcome-name').textContent=name;
     welcome.classList.add('show');
-    // Replace homepage nav buttons with avatar + enter app
-    if (hpNavRight) {
-      hpNavRight.innerHTML = `
-        <button class="hp-btn" onclick="showHomepage()">Home</button>
-        <button class="hp-btn primary" onclick="enterApp('learn')">Enter App →</button>`;
-    }
+    if(hpNavRight) hpNavRight.innerHTML=`
+      <button class="hp-btn" onclick="showHomepage()">Home</button>
+      <button class="hp-btn primary" onclick="enterApp('learn')">Enter App →</button>`;
   } else {
     welcome.classList.remove('show');
-    if (hpNavRight) {
-      hpNavRight.innerHTML = `
-        <button class="hp-btn" onclick="openAuthModal('login')">Login</button>
-        <button class="hp-btn primary" onclick="openAuthModal('register')">Join Free</button>`;
-    }
+    if(hpNavRight) hpNavRight.innerHTML=`
+      <button class="hp-btn" onclick="openAuthModal('login')">Login</button>
+      <button class="hp-btn primary" onclick="openAuthModal('register')">Join Free</button>`;
   }
   loadHomepageStats();
 }
@@ -2874,8 +2601,8 @@ function initHomepage() {
 // ══════════════════════════════════════════════════
 // INIT
 // ══════════════════════════════════════════════════
-if ('speechSynthesis' in window) {
-  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+if('speechSynthesis' in window){
+  window.speechSynthesis.onvoiceschanged=()=>window.speechSynthesis.getVoices();
   window.speechSynthesis.getVoices();
 }
 
@@ -2889,7 +2616,7 @@ fetchLeaderboard();
 renderBadgeGrid();
 renderNavAuth();
 initHomepage();
-restoreSession(); // if logged in → skips homepage, enters app directly
+restoreSession();
 </script>
 </body>
 </html>
